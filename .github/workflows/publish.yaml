@@ -20,6 +20,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
 
     with:
       packageName: '@atls/raijin'
@@ -30,4 +31,3 @@ jobs:
       assetName: yarn.js
     secrets:
       appPrivateKey: ${{ secrets.ATLANTIS_SUPER_BOT_PRIVATE_KEY }}
-      npmAuthToken: ${{ secrets.NPM_TOKEN }}
