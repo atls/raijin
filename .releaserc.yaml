@@ -1,0 +1,6 @@
+# Keep the setup, versioning and publication stages from Shared. The npm
+# plugin verifies this workspace against the registry using the caller's OIDC identity.
+verifyConditions:
+  - path: '@semantic-release/npm'
+    pkgRoot: packages/raijin
+  - '@semantic-release/github'
