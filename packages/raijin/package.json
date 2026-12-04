@@ -79,7 +79,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-security": "4.0.1",
     "execa": "10.0.1",
-    "fast-glob": "3.3.2",
+    "fast-glob": "3.3.3",
     "husky": "9.1.7",
     "node-loader": "2.1.0",
     "prettier": "3.9.8",
