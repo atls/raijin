@@ -13,6 +13,7 @@ import { resolveRaijinRuntimeUrl }                                         from 
 
 import { WebpackExternals }                                                from './externals.js'
 import { createOptionalImportIgnorePlugin }                                from './optional-imports.js'
+import { createRuntimeBannerPlugin }                                       from './runtime-banner.js'
 
 export interface CompilationConfiguration {
   configuration: wp.Configuration
@@ -69,7 +70,7 @@ export class WebpackConfig {
     )
     const externals = [await webpackExternals.build()]
 
-    const plugins = this.createPlugins(environment, additionalPlugins, true)
+    const plugins = this.createPlugins(environment, additionalPlugins)
 
     const configuration: wp.Configuration = {
       mode: environment,
@@ -176,23 +177,12 @@ export class WebpackConfig {
 
   private createPlugins(
     environment: string,
-    additionalPlugins: Array<wp.WebpackPluginInstance>,
-    isEsm: boolean
+    additionalPlugins: Array<wp.WebpackPluginInstance>
   ): Array<wp.WebpackPluginInstance> {
-    const plugins: Array<wp.WebpackPluginInstance> = [
+    return [
       createOptionalImportIgnorePlugin(environment),
       ...additionalPlugins,
+      createRuntimeBannerPlugin(this.webpack),
     ]
-
-    if (isEsm) {
-      plugins.push(
-        new this.webpack.BannerPlugin({
-          banner: `import { createRequire } from 'node:module'\nimport { fileURLToPath } from 'node:url'\nconst require = createRequire(import.meta.url)\nconst __filename = fileURLToPath(import.meta.url)\n`,
-          raw: true,
-        })
-      )
-    }
-
-    return plugins
   }
 }

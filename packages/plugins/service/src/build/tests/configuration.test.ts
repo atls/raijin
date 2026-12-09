@@ -4,9 +4,11 @@ import { readFile }         from 'node:fs/promises'
 import { readdir }          from 'node:fs/promises'
 import { mkdir }            from 'node:fs/promises'
 import { writeFile }        from 'node:fs/promises'
+import { rm }               from 'node:fs/promises'
 import { tmpdir }           from 'node:os'
 import { join }             from 'node:path'
 import { test }             from 'node:test'
+import { pathToFileURL }    from 'node:url'
 
 import { nodeLoaderPath }   from '@atls/raijin/webpack'
 import { protoLoaderPath }  from '@atls/raijin/webpack'
@@ -207,6 +209,63 @@ test('should preserve native import.meta in bundled workspace code', async () =>
   assert.match(output, /import\.meta\.resolve\(['"]node:path['"]\)/)
   assert.doesNotMatch(output, /\{\}\.resolve\(['"]node:path['"]\)/)
 })
+
+for (const standalone of [false, true]) {
+  const mode = standalone ? 'standalone' : 'regular'
+
+  test(`${mode} bundle loads when a bundled module declares Node helper names`, async (context) => {
+    const cwd = await mkdtemp(join(tmpdir(), 'raijin-service-banner-'))
+    context.after(async () => rm(cwd, { force: true, recursive: true }))
+    await mkdir(join(cwd, 'src'))
+    await writeFile(join(cwd, 'package.json'), JSON.stringify({ type: 'module' }))
+    await writeFile(
+      join(cwd, 'src/dependency.js'),
+      `import * as url from 'node:url'
+import * as module from 'node:module'
+const fileURLToPath = url.fileURLToPath
+const createRequire = module.createRequire
+const raijinCreateRequire = 'bundled'
+const raijinCreateRequir\\u{65}_ = 'escaped'
+export { fileURLToPath, createRequire, raijinCreateRequire, raijinCreateRequire_ }
+`
+    )
+    await writeFile(
+      join(cwd, 'src/index.ts'),
+      `import { fileURLToPath, createRequire, raijinCreateRequire, raijinCreateRequire_ } from './dependency.js'
+export const result = [
+  typeof fileURLToPath,
+  typeof createRequire,
+  raijinCreateRequire,
+  raijinCreateRequire_,
+  typeof require('node:path').join,
+  __filename === import.meta.filename,
+]
+`
+    )
+
+    const config = await createConfig(cwd, 'production', standalone)
+    const compiler = webpack(config)
+
+    await new Promise<void>((resolve, reject) => {
+      compiler.run((error, stats) => {
+        compiler.close((closeError) => {
+          if (error || closeError) {
+            reject(error || closeError)
+          } else if (stats?.hasErrors()) {
+            reject(new Error(stats.toString({ all: false, errors: true })))
+          } else {
+            resolve()
+          }
+        })
+      })
+    })
+
+    const entry = pathToFileURL(join(cwd, 'dist/index.js'))
+    const { result } = (await import(entry.href)) as { result: Array<string | boolean> }
+
+    assert.deepEqual(result, ['function', 'function', 'bundled', 'escaped', 'function', true])
+  })
+}
 
 test('standalone build emits distinct assets with the same source filename', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'code-service-webpack-assets-'))
