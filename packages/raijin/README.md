@@ -32,6 +32,8 @@ export default [
 
 Configuration order is explicit: Raijin defaults come first, and the project's rule overrides follow them. If you compose other shareable configurations, place them deliberately and avoid defining the same plugin namespace with different implementations for the same files. ESLint owns configuration discovery and merging.
 
+The Node compatibility rules use the nearest package's `engines.node` or `devEngines.runtime` declaration. Declare the Node range in each workspace that needs its own runtime contract. A project can also set `settings.node.version` in its ESLint config to apply a shared range. Raijin's own lint configuration reads its runtime range from the root `package.json`.
+
 ## Source map
 
 - `src/commands`: command input, workspace selection and invocation composition

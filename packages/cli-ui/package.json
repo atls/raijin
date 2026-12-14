@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@types/babel__code-frame": "7.0.6",
-    "@types/node": "24.13.6",
+    "@types/node": "24.19.5",
     "@types/react": "18.3.31",
     "@types/stack-utils": "2.0.3",
     "ink": "5.2.1",

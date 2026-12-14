@@ -61,6 +61,62 @@ test('should use defaults when project config is absent', async () => {
   )
 })
 
+test('should check Node API availability against each consumer package', async (context) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'raijin-eslint-node-'))
+  context.after(async () => rm(cwd, { force: true, recursive: true }))
+
+  const supported = join(cwd, 'packages/supported')
+  const older = join(cwd, 'packages/older')
+  await mkdir(supported, { recursive: true })
+  await mkdir(older, { recursive: true })
+  await writeFile(
+    join(cwd, 'package.json'),
+    JSON.stringify({
+      type: 'module',
+      workspaces: ['packages/*'],
+      engines: { node: '>=24.15.0 <25' },
+    })
+  )
+  await writeFile(
+    join(supported, 'package.json'),
+    JSON.stringify({ type: 'module', engines: { node: '>=24.8.0' } })
+  )
+  await writeFile(
+    join(older, 'package.json'),
+    JSON.stringify({ type: 'module', engines: { node: '>=24.7.0 <24.8.0' } })
+  )
+
+  await writeFile(
+    join(cwd, 'tsconfig.json'),
+    JSON.stringify({ compilerOptions: { allowJs: true }, include: ['**/*.js'] })
+  )
+
+  const source = `import { posix } from 'node:path'
+
+export const matches = posix.matchesGlob('src/index.js', 'src/*.js')
+`
+  const rootFile = join(cwd, 'index.js')
+  const supportedFile = join(supported, 'index.js')
+  const olderFile = join(older, 'index.js')
+  await Promise.all(
+    [rootFile, supportedFile, olderFile].map(async (file) => writeFile(file, source))
+  )
+
+  const eslint = new ESLint(await resolveEslintProject({ cwd, eslint: ESLint, rootCwd: cwd }))
+  const results = await eslint.lintFiles([rootFile, supportedFile, olderFile])
+  const rootResult = results.find(({ filePath }) => filePath === rootFile)
+  const supportedResult = results.find(({ filePath }) => filePath === supportedFile)
+  const olderResult = results.find(({ filePath }) => filePath === olderFile)
+
+  assert.ok(rootResult && supportedResult && olderResult)
+  assert.deepEqual(rootResult.messages, [])
+  assert.deepEqual(supportedResult.messages, [])
+  assert.equal(olderResult.messages.length, 1)
+  assert.equal(olderResult.messages[0].ruleId, 'n/no-unsupported-features/node-builtins')
+  assert.equal(olderResult.messages[0].severity, 2)
+  assert.match(olderResult.messages[0].message, /matchesGlob/u)
+})
+
 test('should apply explicitly imported Raijin defaults before project rules', async (t) => {
   const repoRoot = fileURLToPath(new URL('../../../../../../../', import.meta.url))
   const cwd = await mkdtemp(join(repoRoot, '.raijin-eslint-opt-in-'))
