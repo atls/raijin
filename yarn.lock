@@ -213,7 +213,7 @@ __metadata:
   dependencies:
     "@babel/code-frame": "npm:7.24.7"
     "@types/babel__code-frame": "npm:7.0.6"
-    "@types/node": "npm:24.13.6"
+    "@types/node": "npm:24.19.5"
     "@types/react": "npm:18.3.31"
     "@types/stack-utils": "npm:2.0.3"
     ink: "npm:5.2.1"
@@ -308,7 +308,7 @@ __metadata:
     "@angular-devkit/schematics": "npm:22.1.8"
     "@babel/types": "npm:7.25.6"
     "@next/eslint-plugin-next": "npm:16.3.5"
-    "@types/node": "npm:24.13.6"
+    "@types/node": "npm:24.19.5"
     "@types/protocol-buffers-schema": "npm:3.4.3"
     "@typescript-eslint/eslint-plugin": "npm:8.70.1"
     "@typescript-eslint/parser": "npm:8.70.1"
@@ -319,7 +319,7 @@ __metadata:
     esbuild: "npm:0.25.12"
     eslint: "npm:9.39.5"
     eslint-plugin-jsx-a11y: "npm:6.10.2"
-    eslint-plugin-n: "npm:18.3.0"
+    eslint-plugin-n: "npm:18.6.0"
     eslint-plugin-perfectionist: "npm:5.12.1"
     eslint-plugin-react: "npm:7.37.5"
     eslint-plugin-react-compiler: "npm:19.1.0-rc.2"
@@ -494,7 +494,7 @@ __metadata:
   dependencies:
     "@atls/raijin": "workspace:*"
     "@conventional-changelog/git-client": "npm:3.1.2"
-    "@types/node": "npm:24.13.6"
+    "@types/node": "npm:24.19.5"
     "@types/semver": "npm:7.8.0"
     "@yarnpkg/builder": "npm:4.2.4"
     "@yarnpkg/cli": "npm:4.18.0"
@@ -566,7 +566,7 @@ __metadata:
   resolution: "@atls/yarn-plugin-test@workspace:packages/plugins/test"
   dependencies:
     "@atls/raijin": "workspace:*"
-    "@types/node": "npm:24.13.6"
+    "@types/node": "npm:24.19.5"
     "@yarnpkg/builder": "npm:4.2.4"
     "@yarnpkg/cli": "npm:4.18.0"
     "@yarnpkg/core": "npm:4.9.1"
@@ -2177,12 +2177,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:24.13.6":
-  version: 24.13.6
-  resolution: "@types/node@npm:24.13.6"
+"@types/node@npm:24.19.5":
+  version: 24.19.5
+  resolution: "@types/node@npm:24.19.5"
   dependencies:
-    undici-types: "npm:~7.18.0"
-  checksum: 10/855324e2042ea683a6cbf23ae24458033188f276560b0aa4e36ccc5953f378552c7c1140386067b2c17ea24f2b430c7246f3bc81d74dd04fcfcfb3c6304c5dcb
+    undici-types: "npm:>=7.24.0 <7.24.7"
+  checksum: 10/685f15314003b3ef4b968495468b90021fcc6c721dab96dbb67bcd0b1dfca2cf987ad4b1620289161c0ce6b52c3c1632d649109ea9fbb137c097f2a8917f5cd5
   languageName: node
   linkType: hard
 
@@ -3970,6 +3970,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"argparse@npm:^3.0.3":
+  version: 3.0.4
+  resolution: "argparse@npm:3.0.4"
+  checksum: 10/682c0e8ff7a17b86bc48f46b83977f3207f70bef1e1bbe8653db92bf9860388536ff1728709b805f8df8ff4b561cfaec4bf912614b4c152acd05036fa22eb267
+  languageName: node
+  linkType: hard
+
 "argue-cli@npm:^3.1.0":
   version: 3.2.0
   resolution: "argue-cli@npm:3.2.0"
@@ -5314,9 +5321,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-n@npm:18.3.0":
-  version: 18.3.0
-  resolution: "eslint-plugin-n@npm:18.3.0"
+"eslint-plugin-n@npm:18.6.0":
+  version: 18.6.0
+  resolution: "eslint-plugin-n@npm:18.6.0"
   dependencies:
     "@eslint-community/eslint-utils": "npm:^4.5.0"
     enhanced-resolve: "npm:^5.17.1"
@@ -5325,6 +5332,7 @@ __metadata:
     globals: "npm:^15.11.0"
     globrex: "npm:^0.1.2"
     ignore: "npm:^5.3.2"
+    js-yaml: "npm:^5.4.1"
     semver: "npm:^7.6.3"
   peerDependencies:
     eslint: ">=8.57.1"
@@ -5335,7 +5343,7 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10/59b7b243d895528b75ec1daa9b833620a0584bc0a2f56efe49ad823d609bc86bb5962258cb5f2e001c1422001feb6dcffd3aa3e7d2fd4943994ae387cd395a07
+  checksum: 10/81eb6a5e5709640a3b9faab74876eefc380e9c3d4b8ea5a23e54701a1bbef3b351a85b653d42cebe21bf6a94e08989e79b445376d0aa84e065046867fd5d1903
   languageName: node
   linkType: hard
 
@@ -6836,6 +6844,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"js-yaml@npm:^5.4.1":
+  version: 5.6.0
+  resolution: "js-yaml@npm:5.6.0"
+  dependencies:
+    argparse: "npm:^3.0.3"
+  bin:
+    js-yaml: bin/js-yaml.mjs
+  checksum: 10/0bbf8ba6010b3e9c0ab78ce13894487c5c8998d6ce3374e5e76d2d3a80f6f8cf994089eee57ba8646b266d093a0b09d0b6993538b3f0f08f8894c8c9b65319df
+  languageName: node
+  linkType: hard
+
 "jsesc@npm:^3.0.2":
   version: 3.0.2
   resolution: "jsesc@npm:3.0.2"
@@ -7850,7 +7869,7 @@ __metadata:
   resolution: "raijin@workspace:."
   dependencies:
     "@atls/raijin": "workspace:*"
-    "@types/node": "npm:24.13.6"
+    "@types/node": "npm:24.19.5"
     prettier: "npm:3.9.8"
     react: "npm:18.3.1"
     typescript: "npm:5.9.3"
@@ -9082,6 +9101,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"undici-types@npm:>=7.24.0 <7.24.7":
+  version: 7.24.6
+  resolution: "undici-types@npm:7.24.6"
+  checksum: 10/defc9538b952e3c15b8526596c591f7c1f0c7605ad27a2b7feddbea7ef2e3003f3eda2cdb051a3cb1a2185e3893100fd9cb925c799db99d48131ea63b5233d10
+  languageName: node
+  linkType: hard
+
 "undici-types@npm:~5.26.4":
   version: 5.26.5
   resolution: "undici-types@npm:5.26.5"
@@ -9093,13 +9119,6 @@ __metadata:
   version: 6.20.0
   resolution: "undici-types@npm:6.20.0"
   checksum: 10/583ac7bbf4ff69931d3985f4762cde2690bb607844c16a5e2fbb92ed312fe4fa1b365e953032d469fa28ba8b224e88a595f0b10a449332f83fa77c695e567dbe
-  languageName: node
-  linkType: hard
-
-"undici-types@npm:~7.18.0":
-  version: 7.18.2
-  resolution: "undici-types@npm:7.18.2"
-  checksum: 10/e61a5918f624d68420c3ca9d301e9f15b61cba6e97be39fe2ce266dd6151e4afe424d679372638826cb506be33952774e0424141200111a9857e464216c009af
   languageName: node
   linkType: hard
 

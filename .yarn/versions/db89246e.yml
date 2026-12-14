@@ -1,0 +1,5 @@
+declined:
+  - "@atls/cli-ui"
+  - "@atls/yarn-plugin-release"
+  - "@atls/yarn-plugin-test"
+  - "@atls/raijin"

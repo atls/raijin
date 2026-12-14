@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@atls/raijin": "workspace:*",
-    "@types/node": "24.13.6",
+    "@types/node": "24.19.5",
     "prettier": "3.9.8",
     "react": "18.3.1",
     "typescript": "5.9.3"

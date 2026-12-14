@@ -11,24 +11,9 @@ export const rules: Linter.RulesRecord = {
   'n/no-unpublished-bin': 'error',
   'n/no-unpublished-import': 'off',
   'n/no-unpublished-require': 'off',
-  'n/no-unsupported-features/es-builtins': [
-    'error',
-    {
-      version: '>=22.16.0',
-    },
-  ],
-  'n/no-unsupported-features/es-syntax': [
-    'error',
-    {
-      version: '>=22.16.0',
-    },
-  ],
-  'n/no-unsupported-features/node-builtins': [
-    'error',
-    {
-      version: '>=22.16.0',
-    },
-  ],
+  'n/no-unsupported-features/es-builtins': 'error',
+  'n/no-unsupported-features/es-syntax': 'error',
+  'n/no-unsupported-features/node-builtins': 'error',
   'n/process-exit-as-throw': 'error',
   'n/shebang': 'error',
   'n/no-sync': 'error',
