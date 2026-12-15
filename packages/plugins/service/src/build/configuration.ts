@@ -89,8 +89,7 @@ export class WebpackConfig {
         path: this.outputPath,
         filename: '[name].js',
         library: { type: 'module' },
-        // Webpack HMR still cannot emit module-format hot-update chunks.
-        chunkFormat: environment === 'development' ? 'commonjs' : 'module',
+        chunkFormat: 'module',
         module: true,
         clean: environment === 'production',
         assetModuleFilename: this.standalone

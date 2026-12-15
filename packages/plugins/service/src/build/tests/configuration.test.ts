@@ -69,7 +69,7 @@ test('should reject non ESM service workspaces', async () => {
   )
 })
 
-test('should keep development service output as ESM while using HMR-supported chunks', async () => {
+test('should emit ESM entries and chunks for development services', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'code-service-webpack-config-'))
 
   await writeFile(join(cwd, 'package.json'), JSON.stringify({ type: 'module' }))
@@ -80,7 +80,7 @@ test('should keep development service output as ESM while using HMR-supported ch
 
   const { output } = config
 
-  assert.equal(output.chunkFormat, 'commonjs')
+  assert.equal(output.chunkFormat, 'module')
   assert.equal(output.module, true)
   assert.deepEqual(output.library, { type: 'module' })
   assert.deepEqual(config.experiments, { outputModule: true })
