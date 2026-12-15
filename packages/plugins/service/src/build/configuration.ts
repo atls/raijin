@@ -113,7 +113,7 @@ export class WebpackConfig {
       externalsPresets: {
         node: true,
       },
-      devtool: environment === 'production' ? 'source-map' : 'eval-cheap-module-source-map',
+      devtool: environment === 'production' ? 'source-map' : 'cheap-module-source-map',
       module: {
         parser: {
           javascript: {
