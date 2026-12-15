@@ -178,7 +178,7 @@ server.listen(0, '127.0.0.1', () => {
 
     await writeFile(
       join(cwd, 'src/index.ts'),
-      `import { resolved } from '@fixture/service-contract'
+      `const { resolved } = await import('@fixture/service-contract')
 
 process.stdout.write(JSON.stringify({ body: 'DEV:' + resolved, severityNumber: 9 }) + '\\n')
 setInterval(() => undefined, 1000)
