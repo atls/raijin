@@ -89,22 +89,42 @@ test(
   async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'service-consumer-'))
     const archive = join(cwd, 'raijin.tgz')
+    const contracts = join(cwd, 'contracts')
+    const contractEntry = join(contracts, 'src/index.ts')
 
     await run(repoRoot, ['workspace', '@atls/raijin', 'pack', '--out', archive])
 
     await mkdir(join(cwd, 'src'))
+    await mkdir(join(contracts, 'src'), { recursive: true })
+    await writeFile(
+      join(contracts, 'package.json'),
+      JSON.stringify({
+        name: '@fixture/service-contract',
+        private: true,
+        type: 'module',
+        exports: { '.': './src/index.ts' },
+      })
+    )
     await writeFile(
       join(cwd, 'package.json'),
       JSON.stringify({
         name: 'service-consumer',
         private: true,
         type: 'module',
+        workspaces: ['contracts'],
+        dependencies: { '@fixture/service-contract': 'workspace:*' },
         devDependencies: { '@atls/raijin': `file:${archive}` },
       })
     )
     await writeFile(join(cwd, '.yarnrc.yml'), 'nodeLinker: pnp\npnpEnableEsmLoader: true\n')
     await writeFile(join(cwd, 'src/index.ts'), `process.stdout.write('NON_HTTP_COMPLETE\\n')\n`)
 
+    await writeFile(
+      contractEntry,
+      `const specifier = process.env.RAIJIN_SERVICE_TEST_SPECIFIER ?? 'node:path'
+export const resolved = import.meta.resolve(specifier)
+`
+    )
     await run(cwd, ['install'])
     await run(cwd, ['service', 'build'])
 
@@ -158,7 +178,9 @@ server.listen(0, '127.0.0.1', () => {
 
     await writeFile(
       join(cwd, 'src/index.ts'),
-      `process.stdout.write(JSON.stringify({ body: 'DEV_FIRST', severityNumber: 9 }) + '\\n')
+      `import { resolved } from '@fixture/service-contract'
+
+process.stdout.write(JSON.stringify({ body: 'DEV:' + resolved, severityNumber: 9 }) + '\\n')
 setInterval(() => undefined, 1000)
 `
     )
@@ -170,14 +192,14 @@ setInterval(() => undefined, 1000)
     })
 
     try {
-      await waitForMatch(development, /DEV_FIRST/)
+      await waitForMatch(development, /DEV:node:path/)
       await writeFile(
-        join(cwd, 'src/index.ts'),
-        `process.stdout.write(JSON.stringify({ body: 'DEV_SECOND', severityNumber: 9 }) + '\\n')
-setInterval(() => undefined, 1000)
+        contractEntry,
+        `const specifier = process.env.RAIJIN_SERVICE_TEST_SPECIFIER ?? 'node:url'
+export const resolved = import.meta.resolve(specifier)
 `
       )
-      await waitForMatch(development, /DEV_SECOND/)
+      await waitForMatch(development, /DEV:node:url/)
       development.kill('SIGINT')
 
       const [developmentExitCode] = (await once(development, 'close')) as [number | null]
