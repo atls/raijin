@@ -24,12 +24,14 @@ const toNativeFiles = (files: ReadonlyArray<PortablePath>): Array<string> =>
 const collectGlobFiles = async (
   cwd: string,
   rootCwd: string,
-  pattern: string
+  pattern: string,
+  shouldTraverse: (directory: string) => Promise<boolean>
 ): Promise<Array<string>> => {
   const files = await discoverFiles({
     cwd: toPortableCwd(cwd),
     patterns: [pattern],
     ignore: defaultPatterns,
+    shouldTraverse,
     dot: true,
   })
 
@@ -42,6 +44,7 @@ const collectGlobFiles = async (
       cwd: toPortableCwd(rootCwd),
       patterns: [pattern],
       ignore: defaultPatterns,
+      shouldTraverse,
       dot: true,
     })
   )
@@ -52,18 +55,20 @@ export const collectTests = async (
   folderPattern: string,
   rootCwd: string,
   scenario: TestScenario,
-  target: CommandTarget
+  target: CommandTarget,
+  shouldTraverse: (directory: string) => Promise<boolean>
 ): Promise<Array<string>> => {
   const discoveryOptions = {
     cwd: toPortableCwd(cwd),
     dot: true,
     ignore: defaultPatterns,
+    shouldTraverse,
   }
   const targetPath = await locateExisting(target, rootCwd)
 
   if (!targetPath) {
     if (isGlobRequest(target.request)) {
-      return collectGlobFiles(cwd, rootCwd, target.request)
+      return collectGlobFiles(cwd, rootCwd, target.request, shouldTraverse)
     }
 
     if (isNameRequest(target.request)) {

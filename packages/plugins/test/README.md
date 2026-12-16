@@ -22,3 +22,11 @@ Run from the repository root:
 ```sh
 yarn test unit --target packages/plugins/test
 ```
+
+## Project boundaries
+
+Discovery includes ordinary project folders and declared Yarn workspaces. It skips nested Git repositories and linked worktrees unless their root is a declared workspace. The same boundary applies to names, paths, globs and --target. Git ignore rules only affect Git.
+
+Use testIgnorePatterns in package.json to exclude tests. Rules follow gitignore syntax and order. To keep one folder under copies, use ["/copies/*", "!/copies/keep/"]. Excluding "/copies/" skips the entire directory, including its children.
+
+Workspace searches try local targets first. A path or glob that resolves outside the workspace but inside the project uses the root manifest's testIgnorePatterns.

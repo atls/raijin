@@ -52,6 +52,7 @@ const createTestCommand = (path: Array<string>, scenario: TestScenario, descript
       const { executionCwd, invocationCwd, project } = this.context.invocation
       const result = await testProject({
         rootCwd: toNativeCwd(project.cwd),
+        workspaceCwds: project.workspaces.map(({ cwd }) => toNativeCwd(cwd)),
         cwd: toNativeCwd(executionCwd),
         input: resolveInput({
           files: this.files,
