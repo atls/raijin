@@ -1,4 +1,5 @@
 import type { WorkspaceCommandContext }  from '@atls/raijin/commands'
+import type {}                           from '@yarnpkg/plugin-pnp'
 
 import { BaseCommand }                   from '@yarnpkg/cli'
 import { Option }                        from 'clipanion'
