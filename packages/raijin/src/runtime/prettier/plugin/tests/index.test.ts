@@ -998,3 +998,123 @@ test('should not align source exports across local export declarations', async (
     ].join('\n')
   )
 })
+
+test('keeps the normal width rules for five union members and breaks at six', async () => {
+  await assertFormatted('type Five = A|B|C|D|E', 'type Five = A | B | C | D | E\n')
+  await assertFormatted(
+    'type Six = A|B|C|D|E|F',
+    ['type Six =', '  | A', '  | B', '  | C', '  | D', '  | E', '  | F', ''].join('\n'),
+    { printWidth: 200 }
+  )
+})
+
+test('breaks long key lists inside Pick and Omit', async () => {
+  for await (const utility of ['Pick', 'Omit']) {
+    await assertFormatted(
+      `type Keys = ${utility}<T, 'a' | 'b' | 'c' | 'd' | 'e' | 'f'>`,
+      [
+        `type Keys = ${utility}<`,
+        '  T,',
+        "  | 'a'",
+        "  | 'b'",
+        "  | 'c'",
+        "  | 'd'",
+        "  | 'e'",
+        "  | 'f'",
+        '>',
+        '',
+      ].join('\n')
+    )
+  }
+})
+
+test('keeps object variants, comments and nested short unions together', async () => {
+  await assertFormatted(
+    'type Cases = {a:1}|{b:2} /* keep */|{c:3}|{d:4}|{e:5}|{f:6}|{value:A|B}',
+    [
+      'type Cases =',
+      '  | { a: 1 }',
+      '  | { b: 2 } /* keep */',
+      '  | { c: 3 }',
+      '  | { d: 4 }',
+      '  | { e: 5 }',
+      '  | { f: 6 }',
+      '  | { value: A | B }',
+      '',
+    ].join('\n')
+  )
+})
+
+test('preserves array parentheses around a multiline union', async () => {
+  await assertFormatted(
+    'type Many = (A | B | C | D | E | F)[]',
+    ['type Many = (', '  | A', '  | B', '  | C', '  | D', '  | E', '  | F', ')[]', ''].join('\n')
+  )
+})
+
+test('prints long unions in parameter and return types', async () => {
+  await assertFormatted(
+    'function pick(a:A|B|C|D|E|F):A|B|C|D|E|F{return a}',
+    [
+      'function pick(',
+      '  a:',
+      '    | A',
+      '    | B',
+      '    | C',
+      '    | D',
+      '    | E',
+      '    | F,',
+      '):',
+      '  | A',
+      '  | B',
+      '  | C',
+      '  | D',
+      '  | E',
+      '  | F {',
+      '  return a',
+      '}',
+      '',
+    ].join('\n')
+  )
+})
+
+test('lets Prettier wrap five members at the configured print width', async () => {
+  await assertFormatted(
+    "type X = Pick<T, 'apple' | 'banana' | 'cherry' | 'date' | 'eggplant'>",
+    [
+      'type X = Pick<',
+      '  T,',
+      "  | 'apple'",
+      "  | 'banana'",
+      "  | 'cherry'",
+      "  | 'date'",
+      "  | 'eggplant'",
+      '>',
+      '',
+    ].join('\n'),
+    { printWidth: 30 }
+  )
+})
+
+test('keeps short nested unions inline and preserves a comment between members', async () => {
+  await assertFormatted(
+    'type T = A | // B next\nB | C | D | E | (F & (G | H))',
+    [
+      'type T =',
+      '  | A // B next',
+      '  | B',
+      '  | C',
+      '  | D',
+      '  | E',
+      '  | (F & (G | H))',
+      '',
+    ].join('\n')
+  )
+})
+
+test('breaks unions even when Prettier groups a type with null and void', async () => {
+  await assertFormatted(
+    'type T = A | null | void | null | void | null',
+    ['type T =', '  | A', '  | null', '  | void', '  | null', '  | void', '  | null', ''].join('\n')
+  )
+})
