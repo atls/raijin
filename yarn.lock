@@ -357,6 +357,7 @@ __metadata:
     "@yarnpkg/core": "npm:4.9.1"
     "@yarnpkg/fslib": "npm:3.1.5"
     "@yarnpkg/plugin-git": "patch:@yarnpkg/plugin-git@npm%3A3.2.1#~/.yarn/patches/@yarnpkg-plugin-git-npm-3.2.1.patch"
+    "@yarnpkg/plugin-pnp": "npm:4.2.1"
     clipanion: "npm:4.0.0-rc.2"
   peerDependencies:
     "@yarnpkg/cli": "*"
@@ -424,6 +425,7 @@ __metadata:
     "@yarnpkg/cli": "npm:4.18.0"
     "@yarnpkg/core": "npm:4.9.1"
     "@yarnpkg/fslib": "npm:3.1.5"
+    "@yarnpkg/plugin-pnp": "npm:4.2.1"
     clipanion: "npm:4.0.0-rc.2"
     ignore: "npm:5.3.2"
     prettier: "npm:3.9.8"
@@ -480,6 +482,7 @@ __metadata:
     "@yarnpkg/builder": "npm:4.2.4"
     "@yarnpkg/cli": "npm:4.18.0"
     "@yarnpkg/core": "npm:4.9.1"
+    "@yarnpkg/plugin-pnp": "npm:4.2.1"
     clipanion: "npm:4.0.0-rc.2"
     typescript: "npm:5.9.3"
   peerDependencies:

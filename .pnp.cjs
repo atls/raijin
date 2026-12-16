@@ -554,6 +554,7 @@ const RAW_RUNTIME_STATE =
           ["@yarnpkg/core", "npm:4.9.1"],\
           ["@yarnpkg/fslib", "npm:3.1.5"],\
           ["@yarnpkg/plugin-git", "virtual:2befc00a30966353465b36b65062bb10c30c8d7a43f562e7f666d778945543eafb1aff18a5b1597a92ef26193a32bb0c25bc44d49d6f863613caedba34233842#patch:@yarnpkg/plugin-git@npm%3A3.2.1#~/.yarn/patches/@yarnpkg-plugin-git-npm-3.2.1.patch::version=3.2.1&hash=f5b8aa"],\
+          ["@yarnpkg/plugin-pnp", "virtual:ffb9572c3ed5e8252c75819a8fd294e7ea6b59175f16e00f50e7f6cdd6953f0d022841aac2db8cad1cb433921558cc5d5014c553e774f840027c81fc1e3b431c#npm:4.2.1"],\
           ["clipanion", "virtual:b80567f1f726ad28b5f69c2f4d583115762754ed5e643c8ffc700d555267034c078163b8acf27ac9e54b95573c3afeb591dde0dc0755beb1e2c159d60551a612#npm:4.0.0-rc.2"]\
         ],\
         "packagePeers": [\
@@ -580,6 +581,7 @@ const RAW_RUNTIME_STATE =
           ["@yarnpkg/core", "npm:4.9.1"],\
           ["@yarnpkg/fslib", "npm:3.1.5"],\
           ["@yarnpkg/plugin-git", "virtual:2befc00a30966353465b36b65062bb10c30c8d7a43f562e7f666d778945543eafb1aff18a5b1597a92ef26193a32bb0c25bc44d49d6f863613caedba34233842#patch:@yarnpkg/plugin-git@npm%3A3.2.1#~/.yarn/patches/@yarnpkg-plugin-git-npm-3.2.1.patch::version=3.2.1&hash=f5b8aa"],\
+          ["@yarnpkg/plugin-pnp", "virtual:ffb9572c3ed5e8252c75819a8fd294e7ea6b59175f16e00f50e7f6cdd6953f0d022841aac2db8cad1cb433921558cc5d5014c553e774f840027c81fc1e3b431c#npm:4.2.1"],\
           ["clipanion", "virtual:b80567f1f726ad28b5f69c2f4d583115762754ed5e643c8ffc700d555267034c078163b8acf27ac9e54b95573c3afeb591dde0dc0755beb1e2c159d60551a612#npm:4.0.0-rc.2"]\
         ],\
         "linkType": "SOFT"\
@@ -704,6 +706,7 @@ const RAW_RUNTIME_STATE =
           ["@yarnpkg/cli", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:4.18.0"],\
           ["@yarnpkg/core", "npm:4.9.1"],\
           ["@yarnpkg/fslib", "npm:3.1.5"],\
+          ["@yarnpkg/plugin-pnp", "virtual:ffb9572c3ed5e8252c75819a8fd294e7ea6b59175f16e00f50e7f6cdd6953f0d022841aac2db8cad1cb433921558cc5d5014c553e774f840027c81fc1e3b431c#npm:4.2.1"],\
           ["clipanion", "virtual:b80567f1f726ad28b5f69c2f4d583115762754ed5e643c8ffc700d555267034c078163b8acf27ac9e54b95573c3afeb591dde0dc0755beb1e2c159d60551a612#npm:4.0.0-rc.2"],\
           ["ignore", "npm:5.3.2"],\
           ["prettier", "npm:3.9.8"],\
@@ -728,6 +731,7 @@ const RAW_RUNTIME_STATE =
           ["@yarnpkg/cli", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:4.18.0"],\
           ["@yarnpkg/core", "npm:4.9.1"],\
           ["@yarnpkg/fslib", "npm:3.1.5"],\
+          ["@yarnpkg/plugin-pnp", "virtual:ffb9572c3ed5e8252c75819a8fd294e7ea6b59175f16e00f50e7f6cdd6953f0d022841aac2db8cad1cb433921558cc5d5014c553e774f840027c81fc1e3b431c#npm:4.2.1"],\
           ["clipanion", "virtual:b80567f1f726ad28b5f69c2f4d583115762754ed5e643c8ffc700d555267034c078163b8acf27ac9e54b95573c3afeb591dde0dc0755beb1e2c159d60551a612#npm:4.0.0-rc.2"],\
           ["ignore", "npm:5.3.2"],\
           ["prettier", "npm:3.9.8"],\
@@ -831,6 +835,7 @@ const RAW_RUNTIME_STATE =
           ["@yarnpkg/builder", "npm:4.2.4"],\
           ["@yarnpkg/cli", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:4.18.0"],\
           ["@yarnpkg/core", "npm:4.9.1"],\
+          ["@yarnpkg/plugin-pnp", "virtual:ffb9572c3ed5e8252c75819a8fd294e7ea6b59175f16e00f50e7f6cdd6953f0d022841aac2db8cad1cb433921558cc5d5014c553e774f840027c81fc1e3b431c#npm:4.2.1"],\
           ["clipanion", "virtual:b80567f1f726ad28b5f69c2f4d583115762754ed5e643c8ffc700d555267034c078163b8acf27ac9e54b95573c3afeb591dde0dc0755beb1e2c159d60551a612#npm:4.0.0-rc.2"],\
           ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
         ],\
@@ -850,6 +855,7 @@ const RAW_RUNTIME_STATE =
           ["@yarnpkg/builder", "npm:4.2.4"],\
           ["@yarnpkg/cli", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:4.18.0"],\
           ["@yarnpkg/core", "npm:4.9.1"],\
+          ["@yarnpkg/plugin-pnp", "virtual:ffb9572c3ed5e8252c75819a8fd294e7ea6b59175f16e00f50e7f6cdd6953f0d022841aac2db8cad1cb433921558cc5d5014c553e774f840027c81fc1e3b431c#npm:4.2.1"],\
           ["clipanion", "virtual:b80567f1f726ad28b5f69c2f4d583115762754ed5e643c8ffc700d555267034c078163b8acf27ac9e54b95573c3afeb591dde0dc0755beb1e2c159d60551a612#npm:4.0.0-rc.2"],\
           ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=5786d5"]\
         ],\
