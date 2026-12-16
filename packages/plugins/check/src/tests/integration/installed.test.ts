@@ -187,5 +187,29 @@ test(
       }
     )
     assert.equal(await readFile(join(app, 'source.ts'), 'utf8'), packageSource)
+
+    await mkdir(join(cwd, 'integration'))
+    await writeFile(
+      join(cwd, 'integration/root.test.js'),
+      "import test from 'node:test'\ntest('root case', () => {})\n"
+    )
+    await mkdir(join(cwd, 'copies/other/.git'), { recursive: true })
+    await mkdir(join(cwd, 'copies/other/integration'))
+    await writeFile(
+      join(cwd, 'copies/other/integration/source.test.js'),
+      "throw new Error('foreign checkout')\n"
+    )
+    await mkdir(join(app, '.git'))
+    const byName = await execute(process.execPath, [runtime, 'test', 'integration', 'source'], {
+      cwd,
+      env: environment,
+    })
+    assert.match(byName.stdout, /integration/)
+    const fromRoot = await execute(
+      process.execPath,
+      [runtime, 'test', 'integration', 'integration/root*.test.js'],
+      { cwd: app, env: environment }
+    )
+    assert.match(fromRoot.stdout, /root case/)
   }
 )

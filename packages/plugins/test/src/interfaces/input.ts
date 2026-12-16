@@ -5,6 +5,7 @@ export type TestReporter = 'silent' | 'spec' | 'tap'
 export type TestScenario = 'general' | 'integration' | 'unit'
 
 export interface TestProjectInput {
+  readonly workspaceCwds?: ReadonlyArray<string>
   readonly rootCwd: string
   readonly cwd: string
   readonly input: CommandInput

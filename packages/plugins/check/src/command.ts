@@ -51,6 +51,7 @@ export class CheckCommand extends BaseCommand {
     const { invocation } = this.context
     const { project } = invocation.yarn
     const projectCwd = toNativeCwd(project.cwd)
+    const workspaceCwds = project.workspaces.map(({ cwd }) => toNativeCwd(cwd))
     const workspacePackageNames = getWorkspacePackageNames(project)
     const pnpIgnorePatterns =
       project.configuration.get('nodeLinker') === 'pnp'
@@ -84,6 +85,7 @@ export class CheckCommand extends BaseCommand {
         this.context.stdout.write(`Checking ${workspace.relativeCwd}\n`)
 
         const code = await runCheckPolicy({
+          workspaceCwds,
           cwd,
           projectCwd,
           pnpIgnorePatterns: cwd === projectCwd ? pnpIgnorePatterns : [],
@@ -116,6 +118,7 @@ export class CheckCommand extends BaseCommand {
 
       for await (const group of groups) {
         const code = await runCheckPolicy({
+          workspaceCwds,
           cwd: toNativeCwd(group.workspace.cwd),
           projectCwd,
           pnpIgnorePatterns: group.workspace.cwd === project.cwd ? pnpIgnorePatterns : [],
@@ -136,6 +139,7 @@ export class CheckCommand extends BaseCommand {
     }
 
     return runCheckPolicy({
+      workspaceCwds,
       cwd: projectCwd,
       projectCwd,
       pnpIgnorePatterns,

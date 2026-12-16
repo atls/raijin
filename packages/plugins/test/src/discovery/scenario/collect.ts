@@ -10,11 +10,13 @@ const toNativeFiles = (files: ReadonlyArray<PortablePath>): Array<string> =>
 
 export const collectTests = async (
   cwd: PortablePath,
-  folderPattern: string
+  folderPattern: string,
+  shouldTraverse: (directory: string) => Promise<boolean>
 ): Promise<Array<string>> =>
   toNativeFiles(
     await discoverFiles({
       cwd,
+      shouldTraverse,
       patterns: [`**/${folderPattern}/*.test.{ts,tsx,js,jsx}`],
       ignore: defaultPatterns,
       dot: true,

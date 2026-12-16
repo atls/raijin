@@ -17,6 +17,7 @@ import { requireOutput }                     from './report.js'
 
 export const run = async ({
   rootCwd,
+  workspaceCwds,
   cwd,
   input,
   reporter = 'spec',
@@ -26,7 +27,7 @@ export const run = async ({
   watch = false,
 }: TestProjectInput): Promise<TestProjectResult> => {
   try {
-    const files = await discoverProjectTests({ cwd, input, rootCwd, scenario })
+    const files = await discoverProjectTests({ cwd, input, rootCwd, scenario, workspaceCwds })
     const execArgv = await resolveRuntimeExecArgv(cwd)
 
     if (reporter !== 'silent') {

@@ -30,6 +30,7 @@ export type CheckPolicyInput = {
   readonly targets?: CommandInput
   readonly testTargets?: CommandInput
   readonly typecheckScopes?: ReadonlyArray<TypecheckScope>
+  readonly workspaceCwds?: ReadonlyArray<string>
   readonly workspacePackageNames: ReadonlyArray<string>
   readonly manifestPolicySources: ReadonlyArray<TypecheckManifestPolicySource>
   readonly stdout: Writable
@@ -158,6 +159,7 @@ export const runCheckPolicy = async (input: CheckPolicyInput): Promise<number> =
               })
             const selectedTests = await discoverProjectTests({
               rootCwd: projectCwd,
+              workspaceCwds: input.workspaceCwds,
               cwd,
               input: testInput,
               scenario,
@@ -169,6 +171,7 @@ export const runCheckPolicy = async (input: CheckPolicyInput): Promise<number> =
 
             const result = await testProject({
               rootCwd: projectCwd,
+              workspaceCwds: input.workspaceCwds,
               cwd,
               input: testInput,
               reporter: 'spec',
