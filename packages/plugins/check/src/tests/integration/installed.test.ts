@@ -215,20 +215,21 @@ test(
     await t.test(
       'loads TrueType assets through the installed test and check commands',
       async () => {
+        await mkdir(join(app, 'src'))
         await writeFile(join(app, 'source.ts'), 'export const value = 1\n')
         await writeFile(join(app, 'Sample Font.ttf'), Buffer.from([0, 1, 0, 0, 255]))
         await writeFile(join(app, 'theme.js'), "export { default } from './Sample%20Font.ttf'\n")
         await writeFile(
-          join(app, 'source.test.js'),
+          join(app, 'src/font.test.js'),
           `import assert from 'node:assert/strict'
 import test from 'node:test'
-import font from './Sample%20Font.ttf'
+import font from '../Sample%20Font.ttf'
 
-test('unit font URL', () => assert.equal(font, new URL('./Sample%20Font.ttf', import.meta.url).href))
+test('unit font URL', () => assert.equal(font, new URL('../Sample%20Font.ttf', import.meta.url).href))
 `
         )
         await writeFile(
-          join(app, 'integration/source.test.js'),
+          join(app, 'integration/font.test.js'),
           `import assert from 'node:assert/strict'
 import test from 'node:test'
 import font from '../theme.js'
