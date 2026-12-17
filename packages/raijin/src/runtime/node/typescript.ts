@@ -4,6 +4,8 @@ import { dirname }       from 'node:path'
 import { join }          from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+export const testLoaderParameter = 'raijin-test'
+
 const PACKAGE_NAME = '@atls/raijin/package.json'
 const DIST_PATH = 'dist/runtime/typescript-loader.js'
 const SOURCE_PATH = 'src/runtime/typescript-loader.ts'

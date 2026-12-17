@@ -299,3 +299,14 @@ test('should reject TypeScript sources from CommonJS package boundary', async ()
     await rm(workspace, { recursive: true, force: true })
   }
 })
+
+test('leaves font imports to the next loader outside the test runtime', async () => {
+  const font = pathToFileURL('/example/font.ttf').href
+  const result = await load(font, {} as never, () => ({
+    format: 'module',
+    shortCircuit: true,
+    source: 'fallback',
+  }))
+
+  assert.equal(result.source, 'fallback')
+})

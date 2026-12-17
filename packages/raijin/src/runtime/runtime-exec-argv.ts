@@ -5,6 +5,7 @@ import { resolve }                  from 'node:path'
 import { pathToFileURL }            from 'node:url'
 
 import { resolve as resolveLoader } from './node/typescript.js'
+import { testLoaderParameter }      from './node/typescript.js'
 import { resolveSource }            from './node/typescript.js'
 
 export const resolveSourceTypeScriptLoader = async (packagePath: string): Promise<string> =>
@@ -186,13 +187,18 @@ export const createTypeScriptRuntimeExecArgv = (
   return execArgv
 }
 
-export const createRuntimeExecArgv = async (cwd: string): Promise<Array<string>> => {
+export const createRuntimeExecArgv = async (
+  cwd: string,
+  { test = false }: { test?: boolean } = {}
+): Promise<Array<string>> => {
   const [pnpApi, pnpEsmLoader, typeScriptLoader] = await Promise.all([
     findPnpApi(cwd),
     findPnpEsmLoader(cwd),
     resolveTypeScriptLoader(),
   ])
-  const execArgv = createTypeScriptRuntimeExecArgv(pnpEsmLoader, typeScriptLoader)
+  const loader = new URL(typeScriptLoader)
+  if (test) loader.searchParams.set(testLoaderParameter, 'true')
+  const execArgv = createTypeScriptRuntimeExecArgv(pnpEsmLoader, loader.href)
 
   return pnpApi ? ['--require', pnpApi, ...execArgv] : execArgv
 }
