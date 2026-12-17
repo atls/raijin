@@ -15,6 +15,10 @@ yarn test unit --target packages/app --watch
 
 Files under an `integration` directory belong to the integration scenario; other matching test files belong to the unit scenario. The general command runs both. Explicit targets, project ignore patterns and the active project boundary control discovery. Watch mode uses the runner's lifecycle rather than a separate worker protocol. Test failures, discovery failures and reporter failures produce a nonzero result.
 
+## TrueType imports
+
+In test workers, a default import of a .ttf file returns its resolved file URL as a string. This also applies to fonts imported by dependencies and to the test stages of yarn check. Node and Yarn resolve the file before Raijin supplies the URL.
+
 ## Verification
 
 Run from the repository root:

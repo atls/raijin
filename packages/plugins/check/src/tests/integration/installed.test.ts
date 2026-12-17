@@ -211,5 +211,43 @@ test(
       { cwd: app, env: environment }
     )
     assert.match(fromRoot.stdout, /root case/)
+
+    await t.test(
+      'loads TrueType assets through the installed test and check commands',
+      async () => {
+        await writeFile(join(app, 'source.ts'), 'export const value = 1\n')
+        await writeFile(join(app, 'Sample Font.ttf'), Buffer.from([0, 1, 0, 0, 255]))
+        await writeFile(join(app, 'theme.js'), "export { default } from './Sample%20Font.ttf'\n")
+        await writeFile(
+          join(app, 'source.test.js'),
+          `import assert from 'node:assert/strict'
+import test from 'node:test'
+import font from './Sample%20Font.ttf'
+
+test('unit font URL', () => assert.equal(font, new URL('./Sample%20Font.ttf', import.meta.url).href))
+`
+        )
+        await writeFile(
+          join(app, 'integration/source.test.js'),
+          `import assert from 'node:assert/strict'
+import test from 'node:test'
+import font from '../theme.js'
+
+test('integration font URL', () => assert.equal(font, new URL('../Sample%20Font.ttf', import.meta.url).href))
+`
+        )
+        const run = async (...args: Array<string>) =>
+          execute(process.execPath, [runtime, ...args], {
+            cwd: app,
+            env: environment,
+          })
+        await run('format', '.')
+        assert.match((await run('test', 'unit')).stdout, /unit font URL/)
+        assert.match((await run('test', 'integration')).stdout, /integration font URL/)
+        const checked = await run('check', '--verify', '.')
+        assert.match(checked.stdout, /unit font URL/)
+        assert.match(checked.stdout, /integration font URL/)
+      }
+    )
   }
 )

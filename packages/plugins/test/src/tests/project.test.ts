@@ -114,6 +114,35 @@ test('returns the native passing summary', async (context) => {
   assert.equal(result.summary.success, true)
 })
 
+test('loads resolved TrueType URLs only for existing font imports in test workers', async (context) => {
+  const cwd = await createProject(
+    `import assert from 'node:assert/strict'
+import test from 'node:test'
+import font from './Sample%20Font.ttf'
+import { bold } from './theme.js'
+
+test('font URLs', async () => {
+  assert.equal(font, new URL('./Sample%20Font.ttf', import.meta.url).href)
+  assert.equal(bold, new URL('./bold.TTF?asset#font', import.meta.url).href)
+  await assert.rejects(import('./missing.ttf'), { code: 'ERR_MODULE_NOT_FOUND' })
+  await assert.rejects(import('./other.bin'), { code: 'ERR_UNKNOWN_FILE_EXTENSION' })
+})
+`
+  )
+  context.after(async () => rm(cwd, { force: true, recursive: true }))
+  await writeFile(
+    join(cwd, 'src/theme.js'),
+    "export { default as bold } from './bold.TTF?asset#font'\n"
+  )
+  for await (const name of ['Sample Font.ttf', 'bold.TTF', 'other.bin']) {
+    await writeFile(join(cwd, 'src', name), Buffer.from([0, 1, 0, 0, 255]))
+  }
+
+  const { result, output } = await runProject({ cwd, reporter: 'tap' })
+  assert.equal(result.terminal.exitCode, 0, output)
+  assert.match(output, /ok 1 - font URLs/)
+})
+
 test('returns the native successful summary for an empty selection', async (context) => {
   const cwd = await createProject()
 

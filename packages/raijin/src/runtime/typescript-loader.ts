@@ -17,7 +17,9 @@ import { fileURLToPath }                    from 'node:url'
 import { pathToFileURL }                    from 'node:url'
 
 import { resolveTypeScriptCompilerOptions } from '../config/typescript/compiler-options/compiler-options.ts'
+import { testLoaderParameter }              from './node/typescript.ts'
 
+const testRuntime = new URL(import.meta.url).searchParams.get(testLoaderParameter) === 'true'
 const require = createRequire(import.meta.url)
 const ts = require('typescript') as typeof TypeScript
 
@@ -236,6 +238,14 @@ export const load: LoadHook = async (urlString, context, next) => {
   }
 
   const filepath = fileURLToPath(url)
+
+  if (testRuntime && extname(filepath).toLowerCase() === '.ttf') {
+    return {
+      format: 'module',
+      shortCircuit: true,
+      source: 'export default import.meta.url',
+    }
+  }
 
   if (!isTypeScriptRuntimePath(filepath)) {
     return next(urlString, context)

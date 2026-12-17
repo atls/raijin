@@ -8,5 +8,5 @@ export const resolve = async (cwd: string): Promise<Array<string>> => {
   const runtimeUrl = resolveRaijinRuntimeUrl(cwd, SPECIFIER)
   const { createRuntimeExecArgv } = (await import(runtimeUrl)) as Module
 
-  return createRuntimeExecArgv(cwd)
+  return createRuntimeExecArgv(cwd, { test: true })
 }
