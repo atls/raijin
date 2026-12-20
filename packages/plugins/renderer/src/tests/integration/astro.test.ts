@@ -52,7 +52,7 @@ const application = async (
       private: true,
       type: 'module',
       workspaces,
-      scripts: { astro: 'exit 9' },
+      scripts: workspaces ? { astro: 'exit 9' } : {},
       devDependencies: { astro: '6.4.8', '@astrojs/check': '0.9.12', typescript: '5.9.3' },
     })
   )
@@ -133,7 +133,18 @@ const checkServer = async (
   const url = `http://${host}:${port}`
   const child = spawn(
     process.execPath,
-    [runtime, 'astro', command, '--host', host, '--port', String(port), '--config', 'custom.mjs'],
+    [
+      runtime,
+      'renderer',
+      'astro',
+      command,
+      '--host',
+      host,
+      '--port',
+      String(port),
+      '--config',
+      'custom.mjs',
+    ],
     {
       cwd,
       env: environment(),
@@ -187,29 +198,41 @@ for (const linker of ['pnp', 'node-modules']) {
     )
     await writeFile(join(root, '.yarnrc.yml'), `nodeLinker: ${linker}\npnpEnableEsmLoader: true\n`)
     await run(root, 'install')
-    await run(root, 'astro', 'sync')
+
+    await assert.rejects(run(root, 'astro', 'build'), { code: 9 })
+    await assert.rejects(run(root, 'astro', 'info'), { code: 9 })
+    const version = await run(root, 'workspace', 'second', 'astro', '--version')
+    assert.match(version.stdout, /6\.4\.8/u)
+    const add = await run(second, 'astro', 'add', '--help')
+    assert.match(add.stdout, /astro add/u)
+
+    await run(root, 'renderer', 'astro', 'sync')
     await access(join(root, '.astro/types.d.ts'))
-    await run(root, 'workspace', 'second', 'astro', 'check')
+    await run(root, 'workspace', 'second', 'renderer', 'astro', 'check')
     await access(join(second, '.astro/types.d.ts'))
     await run(second, 'astro', 'build')
-    await run(root, 'astro', 'build', '--config', 'custom.mjs')
+    await run(root, 'renderer', 'astro', 'build', '--config', 'custom.mjs')
     assert.match(await readFile(join(second, 'dist/index.html'), 'utf8'), /<h1>second<\/h1>/u)
     assert.match(await readFile(join(root, 'output/index.html'), 'utf8'), /<h1>first<\/h1>/u)
     await checkServer(root, 'dev', 'SIGINT')
     await checkServer(root, 'dev', 'SIGTERM')
     await checkServer(root, 'preview', 'SIGTERM')
-    await assert.rejects(run(missing, 'astro', 'sync'), { code: 1 })
+    await assert.rejects(run(missing, 'renderer', 'astro', 'sync'), { code: 1 })
     await writeFile(join(second, 'exit.mjs'), 'process.exit(17)')
     await assert.rejects(
-      run(root, 'workspace', 'second', 'astro', 'build', '--config', 'exit.mjs'),
+      run(root, 'workspace', 'second', 'renderer', 'astro', 'build', '--config', 'exit.mjs'),
       { code: 17 }
     )
-    await assert.rejects(run(second, 'astro', 'build', '--site', 'not-a-url'), { code: 1 })
-    await assert.rejects(run(second, 'astro', 'build', '--config', 'missing.mjs'), { code: 1 })
+    await assert.rejects(run(second, 'renderer', 'astro', 'build', '--site', 'not-a-url'), {
+      code: 1,
+    })
+    await assert.rejects(run(second, 'renderer', 'astro', 'build', '--config', 'missing.mjs'), {
+      code: 1,
+    })
     await writeFile(
       join(second, 'src/pages/broken.astro'),
       "---\nimport bad from './missing.js'\n---\n{bad}"
     )
-    await assert.rejects(run(second, 'astro', 'build'), { code: 1 })
+    await assert.rejects(run(second, 'renderer', 'astro', 'build'), { code: 1 })
   })
 }

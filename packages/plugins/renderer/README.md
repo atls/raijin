@@ -38,23 +38,29 @@ and CSS-tooling compatibility is tracked separately in
 
 # Astro CLI
 
-Declare Astro in the application workspace. Install @astrojs/check and TypeScript
-there for diagnostics. Run these commands from that workspace or prefix them
-with yarn workspace followed by the application name from the repository root.
+Yarn owns the top-level astro command. It runs the workspace's astro script
+when present and otherwise resolves the local Astro binary. This applies to
+every subcommand, including yarn astro info and yarn astro add, and to Astro's
+own help and version flags.
+
+Raijin exposes five commands under renderer for callers that explicitly want
+the installed Astro binary even if the workspace defines an astro script.
+Declare Astro in the application workspace. Install @astrojs/check and
+TypeScript there for diagnostics.
 
 ```sh
-yarn astro dev --host 127.0.0.1 --port 4321
-yarn astro sync
-yarn astro check
-yarn astro build --config custom.mjs
-yarn astro preview --config custom.mjs
+yarn renderer astro dev --host 127.0.0.1 --port 4321
+yarn renderer astro sync
+yarn renderer astro check
+yarn renderer astro build --config custom.mjs
+yarn renderer astro preview --config custom.mjs
 ```
 
 The example uses a project-provided custom.mjs. Omit --config to use Astro's
-default configuration. For example, yarn workspace site astro build uses the
-Astro binary installed for site, even when a package script has the same name.
-Raijin forwards arguments and streams through Yarn. A lone --help or -h shows
-the Raijin command help.
+default configuration. From the repository root, yarn workspace site renderer
+astro build selects the site workspace. Raijin forwards arguments and streams
+through Yarn. A lone --help or -h after a renderer subcommand shows its Raijin
+help.
 
 [Astro](https://docs.astro.build/en/reference/cli-reference/) owns configuration,
 generated types, HMR and output. Preview serves an existing build for local

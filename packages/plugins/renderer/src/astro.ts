@@ -5,7 +5,7 @@ import { Option }                       from 'clipanion'
 
 const createAstroCommand = (command: string, description: string) =>
   class AstroCommand extends BaseCommand {
-    static override paths = [['astro', command]]
+    static override paths = [['renderer', 'astro', command]]
 
     static override usage = BaseCommand.Usage({ description })
 
