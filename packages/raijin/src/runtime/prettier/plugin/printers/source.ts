@@ -5,7 +5,7 @@ import type { Options }         from 'prettier'
 import { doc as prettierDoc }   from 'prettier'
 import { util as prettierUtil } from 'prettier'
 
-export const fromDocPart = ' from'
+const fromDocPart = ' from'
 
 const defaultPrintWidth = 80
 
@@ -37,12 +37,14 @@ export type OriginalTextOptions = Options & {
   originalText?: string
 }
 
+type SourcePart = [string, string, Doc]
+
 type SourceAlignEntry = {
-  doc: Doc
-  fromPart?: Array<unknown>
-  lineWidth?: number
-  mayBreakBeforeSource?: boolean
-  sourceColumn?: number
+  sourcePart: SourcePart
+  prefix: string
+  lineWidth: number
+  mayBreakBeforeSource: boolean
+  sourceColumn: number
 }
 
 type DocCommand = {
@@ -178,17 +180,20 @@ export const hasCommentToken = (node: Node, originalText: string | undefined): b
 const isDocCommand = (doc: unknown): doc is DocCommand =>
   typeof doc === 'object' && doc !== null && !Array.isArray(doc)
 
-const findFromDocPart = (doc: Doc): Array<unknown> | undefined => {
+const isSourcePart = (doc: Array<Doc>): doc is SourcePart =>
+  doc.length === 3 && (doc[0] === fromDocPart || doc[0] === '') && doc[1] === ' '
+
+const findSourcePart = (doc: Doc): SourcePart | undefined => {
   if (Array.isArray(doc)) {
-    if (doc[0] === fromDocPart) {
+    if (isSourcePart(doc)) {
       return doc
     }
 
     for (const part of doc) {
-      const fromPart = findFromDocPart(part)
+      const sourcePart = findSourcePart(part)
 
-      if (fromPart) {
-        return fromPart
+      if (sourcePart) {
+        return sourcePart
       }
     }
 
@@ -200,25 +205,25 @@ const findFromDocPart = (doc: Doc): Array<unknown> | undefined => {
   }
 
   if (doc.contents) {
-    const fromPart = findFromDocPart(doc.contents)
+    const sourcePart = findSourcePart(doc.contents)
 
-    if (fromPart) {
-      return fromPart
+    if (sourcePart) {
+      return sourcePart
     }
   }
 
   if (doc.parts) {
     for (const part of doc.parts) {
-      const fromPart = findFromDocPart(part)
+      const sourcePart = findSourcePart(part)
 
-      if (fromPart) {
-        return fromPart
+      if (sourcePart) {
+        return sourcePart
       }
     }
   }
 
   if (doc.flatContents) {
-    return findFromDocPart(doc.flatContents)
+    return findSourcePart(doc.flatContents)
   }
 
   return undefined
@@ -314,64 +319,38 @@ const flattenDoc = (doc: Doc, stopPart?: Array<unknown>): FlattenResult => {
 const getDocTextWidth = (text: string): number => prettierUtil.getStringWidth(text)
 
 export const registerSourceAlignDoc = (node: Node, doc: Doc): void => {
-  const fromPart = findFromDocPart(doc)
+  const sourcePart = findSourcePart(doc)
 
-  if (!fromPart || prettierDoc.utils.willBreak(doc)) {
-    sourceAlignEntries.set(node, { doc })
+  if (!sourcePart || prettierDoc.utils.willBreak(doc)) {
+    sourceAlignEntries.delete(node)
 
     return
   }
 
-  const prefix = flattenDoc(doc, fromPart)
+  const prefix = flattenDoc(doc, sourcePart)
   const line = flattenDoc(doc)
 
   if (prefix.invalid || !prefix.foundStop || line.invalid) {
-    sourceAlignEntries.set(node, { doc, fromPart })
+    sourceAlignEntries.delete(node)
 
     return
   }
 
   sourceAlignEntries.set(node, {
-    doc,
-    fromPart,
+    sourcePart,
+    prefix: sourcePart[0],
     lineWidth: getDocTextWidth(line.text),
     mayBreakBeforeSource: prefix.mayBreak,
-    sourceColumn: getDocTextWidth(prefix.text),
+    sourceColumn: getDocTextWidth(prefix.text + sourcePart[0] + sourcePart[1]),
   })
-}
-
-export const hasSourceAlignDoc = (node: Node): boolean =>
-  Boolean(sourceAlignEntries.get(node)?.fromPart)
-
-const resetSourceAlignNode = (node: Node): void => {
-  const entry = sourceAlignEntries.get(node)
-
-  if (entry?.fromPart) {
-    entry.fromPart[0] = fromDocPart
-  }
 }
 
 const setSourceAlignNodeOffset = (node: Node, alignOffset: number): void => {
   const entry = sourceAlignEntries.get(node)
 
-  if (entry?.fromPart) {
-    entry.fromPart[0] =
-      alignOffset > 0 ? `${''.padStart(alignOffset, ' ')}${fromDocPart}` : fromDocPart
+  if (entry) {
+    entry.sourcePart[0] = ' '.repeat(alignOffset) + entry.prefix
   }
-}
-
-const isMeasuredSourceAlignEntry = (
-  entry: SourceAlignEntry | undefined
-): entry is Required<SourceAlignEntry> => {
-  if (!entry?.fromPart) {
-    return false
-  }
-
-  return (
-    typeof entry.sourceColumn === 'number' &&
-    typeof entry.lineWidth === 'number' &&
-    typeof entry.mayBreakBeforeSource === 'boolean'
-  )
 }
 
 const getMaxSourceColumn = (nodes: Array<Node>): number =>
@@ -395,7 +374,7 @@ const getAlignableSourceNodes = (
 
     return (
       isAlignable(node) &&
-      isMeasuredSourceAlignEntry(entry) &&
+      entry !== undefined &&
       (entry.lineWidth <= printWidth || (alignPastPrintWidth && !entry.mayBreakBeforeSource))
     )
   })
@@ -406,7 +385,7 @@ const getAlignableSourceNodes = (
       const entry = sourceAlignEntries.get(node)
 
       return (
-        isMeasuredSourceAlignEntry(entry) &&
+        entry !== undefined &&
         (entry.lineWidth + maxSourceColumn - entry.sourceColumn <= printWidth ||
           (alignPastPrintWidth && !entry.mayBreakBeforeSource))
       )
@@ -429,7 +408,7 @@ export const setSourceAlignOffsets = (
   alignPastPrintWidth = false
 ): void => {
   nodes.forEach((node) => {
-    resetSourceAlignNode(node)
+    setSourceAlignNodeOffset(node, 0)
   })
 
   const alignableNodes = getAlignableSourceNodes(nodes, options, isAlignable, alignPastPrintWidth)
