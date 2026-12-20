@@ -6,7 +6,6 @@ import type { Options }             from 'prettier'
 import type { LocatedComment }      from './source.js'
 import type { OriginalTextOptions } from './source.js'
 
-import { hasSourceAlignDoc }        from './source.js'
 import { hasCommentToken }          from './source.js'
 import { hasComments }              from './source.js'
 import { isCommentInsideNode }      from './source.js'
@@ -52,15 +51,11 @@ const hasImportAttributes = (node: ImportDeclaration): boolean => {
 export const isSourceImportDeclaration = (node: Node): node is ImportDeclaration =>
   node.type === 'ImportDeclaration' && Boolean(node.source)
 
-const hasImportClause = (node: ImportDeclaration): boolean =>
-  node.specifiers.length > 0 || hasSourceAlignDoc(node)
-
 const isAlignableImportDeclaration = (
   node: Node,
   originalText: string | undefined
 ): node is AlignableImportDeclaration =>
   isSourceImportDeclaration(node) &&
-  hasImportClause(node) &&
   !hasImportSourceComments(node) &&
   !hasCommentToken(node, originalText) &&
   !hasImportAttributes(node)

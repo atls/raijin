@@ -405,13 +405,51 @@ test('should keep empty source and side-effect imports in place', async () => {
   await assertFormatted(
     source,
     [
-      "import './side-effect.js'",
+      "import                       './side-effect.js'",
       "import {}               from './empty.js'",
       "import type {}          from './types.js'",
       "import { VeryLongName } from './x.js'",
       '',
     ].join('\n')
   )
+})
+
+test('should align side effects with type and value imports across groups', async () => {
+  const effects = ["import 'global-jsdom/register'", "import '@ui/tests/resize'"]
+  const bindings = [
+    '',
+    "import type { CeilingsWorksheetValue } from '../../index.js'",
+    '',
+    "import assert                          from 'node:assert/strict'",
+    "import { it }                          from 'node:test'",
+    '',
+  ]
+
+  await assertFormatted(
+    [...effects, ...bindings].join('\n'),
+    [
+      "import                                      'global-jsdom/register'",
+      "import                                      '@ui/tests/resize'",
+      ...bindings,
+    ].join('\n')
+  )
+})
+
+test('should keep one space and the original order for side effects alone', async () => {
+  const source = ["import './z.js'", "import './a.js'", '', "import './init.js'", ''].join('\n')
+
+  await assertFormatted(source, source)
+})
+
+test('should skip side effects with comments or attributes', async () => {
+  const source = [
+    "import './init.js' // bootstrap",
+    "import './data.json' with { type: 'json' }",
+    "import { Component } from './component.js'",
+    '',
+  ].join('\n')
+
+  await assertFormatted(source, source)
 })
 
 test('should preserve side-effect import order while sorting following imports', async () => {
@@ -561,7 +599,7 @@ test('should format split named imports and following code in one pass', async (
   await assertFormatted(
     source,
     [
-      "import './globals.css'",
+      "import                        './globals.css'",
       "import type { Metadata } from 'next'",
       '',
       "import { Geist }         from 'next/font/google'",
@@ -608,7 +646,7 @@ test('should format split named imports and following code in one pass', async (
       'export const result = Default(First, Second)',
     ].join('\n'),
     [
-      "import './setup.js'",
+      "import                 './setup.js'",
       "import { First }  from 'pkg'",
       "import { Second } from 'pkg'",
       "import Default    from 'pkg'",
