@@ -20,21 +20,11 @@ test('registers the missing Next peer for the affected eslint-config-next releas
   assert.deepEqual(extensions, [{ descriptor: 'eslint-config-next@16.3.6', next: '*' }])
 })
 
-test('registers Astro routes only under renderer', () => {
+test('leaves Astro command resolution to Yarn', () => {
   const routes = plugin.commands?.flatMap((command) => command.paths ?? []) ?? []
 
-  assert.ok(routes.every(([name]) => name !== 'astro'))
   assert.deepEqual(
-    routes
-      .filter(([name, framework]) => name === 'renderer' && framework === 'astro')
-      .map((path) => path.join(' '))
-      .sort(),
-    [
-      'renderer astro build',
-      'renderer astro check',
-      'renderer astro dev',
-      'renderer astro preview',
-      'renderer astro sync',
-    ]
+    routes.filter((route) => route.includes('astro')),
+    []
   )
 })

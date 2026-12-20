@@ -52,7 +52,6 @@ const application = async (
       private: true,
       type: 'module',
       workspaces,
-      scripts: workspaces ? { astro: 'exit 9' } : {},
       devDependencies: { astro: '6.4.8', '@astrojs/check': '0.9.12', typescript: '5.9.3' },
     })
   )
@@ -133,35 +132,46 @@ const checkServer = async (
   const url = `http://${host}:${port}`
   const child = spawn(
     process.execPath,
-    [
-      runtime,
-      'renderer',
-      'astro',
-      command,
-      '--host',
-      host,
-      '--port',
-      String(port),
-      '--config',
-      'custom.mjs',
-    ],
+    [runtime, 'astro', command, '--host', host, '--port', String(port), '--config', 'custom.mjs'],
     {
       cwd,
       env: environment(),
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     }
   )
+  const running = (): boolean => child.exitCode === null && child.signalCode === null
+  const stop = async (): Promise<void> => {
+    const { pid } = child
+    if (!pid || !running()) return
+
+    const deadline = AbortSignal.timeout(timeout)
+    const closed = once(child, 'close', { signal: deadline })
+
+    if (signal === 'SIGINT') {
+      process.kill(-pid, signal)
+    } else {
+      child.kill(signal)
+    }
+
+    try {
+      await closed
+    } catch (error) {
+      if (deadline.aborted && running()) process.kill(-pid, 'SIGKILL')
+      throw error
+    }
+  }
+
   let output = ''
   const collect = (chunk: Buffer): void => {
     output += chunk.toString()
   }
   child.stdout.on('data', collect)
   child.stderr.on('data', collect)
-  const closed = once(child, 'close', { signal: AbortSignal.timeout(timeout * 3) })
   try {
     await waitUntil(
       async () => {
-        if (child.exitCode !== null || child.signalCode !== null) assert.fail(output)
+        if (!running()) assert.fail(output)
         const response = await fetch(url, { signal: AbortSignal.timeout(3000) }).catch(
           () => undefined
         )
@@ -175,8 +185,7 @@ const checkServer = async (
     )
     if (command === 'dev' && signal === 'SIGINT') await checkUpdate(url, cwd)
   } finally {
-    child.kill(signal)
-    await closed
+    await stop()
   }
   const probe = createServer().listen(port, host)
   await once(probe, 'listening')
@@ -184,13 +193,26 @@ const checkServer = async (
 }
 
 for (const linker of ['pnp', 'node-modules']) {
-  test(`runs workspace Astro commands with ${linker}`, { timeout: 240_000 }, async (context) => {
+  test(`runs native workspace Astro commands with ${linker}`, { timeout: 240_000 }, async (
+    context
+  ) => {
     const root = await mkdtemp(join(tmpdir(), 'astro-cli-'))
     context.after(async () => rm(root, { recursive: true, force: true }))
     const second = join(root, 'second')
     const missing = join(root, 'missing')
-    await application(root, 'first', ['second', 'missing'])
+    const scripted = join(root, 'scripted')
+    await application(root, 'first', ['second', 'missing', 'scripted'])
     await application(second, 'second')
+    await mkdir(scripted)
+    await writeFile(
+      join(scripted, 'package.json'),
+      JSON.stringify({
+        name: 'scripted',
+        private: true,
+        scripts: { astro: 'exit 9' },
+        devDependencies: { astro: '6.4.8' },
+      })
+    )
     await mkdir(missing)
     await writeFile(
       join(missing, 'package.json'),
@@ -199,40 +221,48 @@ for (const linker of ['pnp', 'node-modules']) {
     await writeFile(join(root, '.yarnrc.yml'), `nodeLinker: ${linker}\npnpEnableEsmLoader: true\n`)
     await run(root, 'install')
 
-    await assert.rejects(run(root, 'astro', 'build'), { code: 9 })
-    await assert.rejects(run(root, 'astro', 'info'), { code: 9 })
+    await assert.rejects(run(root, 'workspace', 'scripted', 'astro', 'build'), { code: 9 })
+    await assert.rejects(run(scripted, 'astro', 'info'), { code: 9 })
+    const binary = await run(scripted, 'run', '-B', 'astro', '--version')
+    assert.match(binary.stdout, /6\.4\.8/u)
     const version = await run(root, 'workspace', 'second', 'astro', '--version')
     assert.match(version.stdout, /6\.4\.8/u)
     const add = await run(second, 'astro', 'add', '--help')
     assert.match(add.stdout, /astro add/u)
 
-    await run(root, 'renderer', 'astro', 'sync')
+    await run(root, 'astro', 'sync')
     await access(join(root, '.astro/types.d.ts'))
-    await run(root, 'workspace', 'second', 'renderer', 'astro', 'check')
+    await run(root, 'workspace', 'second', 'astro', 'check')
     await access(join(second, '.astro/types.d.ts'))
     await run(second, 'astro', 'build')
-    await run(root, 'renderer', 'astro', 'build', '--config', 'custom.mjs')
+    await run(root, 'astro', 'build', '--config', 'custom.mjs')
     assert.match(await readFile(join(second, 'dist/index.html'), 'utf8'), /<h1>second<\/h1>/u)
     assert.match(await readFile(join(root, 'output/index.html'), 'utf8'), /<h1>first<\/h1>/u)
-    await checkServer(root, 'dev', 'SIGINT')
-    await checkServer(root, 'dev', 'SIGTERM')
-    await checkServer(root, 'preview', 'SIGTERM')
-    await assert.rejects(run(missing, 'renderer', 'astro', 'sync'), { code: 1 })
+    await context.test(
+      'serves the app, applies HMR and releases the ports on Ctrl+C and SIGTERM',
+      { skip: process.platform === 'win32' && 'Requires POSIX process groups' },
+      async () => {
+        await checkServer(root, 'dev', 'SIGINT')
+        await checkServer(root, 'dev', 'SIGTERM')
+        await checkServer(root, 'preview', 'SIGTERM')
+      }
+    )
+    await assert.rejects(run(missing, 'astro', 'sync'), { code: 1 })
     await writeFile(join(second, 'exit.mjs'), 'process.exit(17)')
     await assert.rejects(
-      run(root, 'workspace', 'second', 'renderer', 'astro', 'build', '--config', 'exit.mjs'),
+      run(root, 'workspace', 'second', 'astro', 'build', '--config', 'exit.mjs'),
       { code: 17 }
     )
-    await assert.rejects(run(second, 'renderer', 'astro', 'build', '--site', 'not-a-url'), {
+    await assert.rejects(run(second, 'astro', 'build', '--site', 'not-a-url'), {
       code: 1,
     })
-    await assert.rejects(run(second, 'renderer', 'astro', 'build', '--config', 'missing.mjs'), {
+    await assert.rejects(run(second, 'astro', 'build', '--config', 'missing.mjs'), {
       code: 1,
     })
     await writeFile(
       join(second, 'src/pages/broken.astro'),
       "---\nimport bad from './missing.js'\n---\n{bad}"
     )
-    await assert.rejects(run(second, 'renderer', 'astro', 'build'), { code: 1 })
+    await assert.rejects(run(second, 'astro', 'build'), { code: 1 })
   })
 }
