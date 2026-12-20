@@ -35,3 +35,47 @@ The former renderer-specific tunnel and certificate-path options are removed.
 Use Next's public options for supported development-server behavior. UI-library
 and CSS-tooling compatibility is tracked separately in
 [the UI/CSS integration task](https://github.com/atls/raijin/issues/973).
+
+# Astro CLI
+
+Declare Astro in the application workspace. Install @astrojs/check and TypeScript
+there for diagnostics. Run these commands from that workspace or prefix them
+with yarn workspace followed by the application name from the repository root.
+
+```sh
+yarn astro dev --host 127.0.0.1 --port 4321
+yarn astro sync
+yarn astro check
+yarn astro build --config custom.mjs
+yarn astro preview --config custom.mjs
+```
+
+The example uses a project-provided custom.mjs. Omit --config to use Astro's
+default configuration. For example, yarn workspace site astro build uses the
+Astro binary installed for site, even when a package script has the same name.
+Raijin forwards arguments and streams through Yarn. A lone --help or -h shows
+the Raijin command help.
+
+[Astro](https://docs.astro.build/en/reference/cli-reference/) owns configuration,
+generated types, HMR and output. Preview serves an existing build for local
+verification only. Use the deployment method for your chosen output in
+production. Raijin provides no astro start command.
+
+## Tested command scope
+
+The installed CLI integration test creates two applications and a workspace
+without Astro. It exercises Astro 6.4.8, @astrojs/check 0.9.12 and TypeScript
+5.9.3 with Node 24.20.0 and Yarn 4.18.0 on PnP and node-modules. Run it from
+the Raijin repository root with yarn test integration packages/plugins/renderer.
+It checks foreground cancellation. In agent environments that select background
+execution, set ASTRO_DEV_BACKGROUND=0 and ASTRO_PREVIEW_BACKGROUND=0 for
+foreground testing.
+
+Astro 7.5.2 also passed the five commands with node-modules in a separate
+workspace. Under PnP the same version failed to resolve astro:toolbar:internal
+during sync, build and check, including a direct Yarn binary build. Use
+node-modules for this version.
+
+These results cover the CLI only. Common verification, production artifacts
+and the first application migration are tracked in the
+[Astro support contract](https://github.com/atls/raijin/issues/724).
