@@ -24,10 +24,8 @@ jobs:
 
     with:
       packageName: '@atls/raijin'
-      clientId: ${{ vars.ATLANTIS_SUPER_BOT_CLIENT_ID }}
+      jetfire: true
       prepareCommand: yarn cli:build
       githubPackages: true
       assetPath: .yarn/releases/yarn.js
       assetName: yarn.js
-    secrets:
-      appPrivateKey: ${{ secrets.ATLANTIS_SUPER_BOT_PRIVATE_KEY }}
