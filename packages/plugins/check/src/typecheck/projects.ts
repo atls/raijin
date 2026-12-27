@@ -56,16 +56,16 @@ export const getTypecheckManifestSources = (
       : {}),
   }))
 
-export const resolveProjectTypecheckScopes = async (
-  project: Project
-): Promise<ReadonlyArray<TypecheckScope>> => {
+const resolveWorkspaceTypecheckScopes = async (
+  project: Project,
+  workspaces: ReadonlyArray<Workspace>,
+  seen: Set<string>,
+  exclude: TypecheckScopeFields['exclude']
+): Promise<Array<TypecheckScope>> => {
   const projectCwd = toNativeCwd(project.cwd)
-  const seen = new Set<string>()
   const scopes: Array<TypecheckScope> = []
 
-  const exclude = excludeAstroSources(project)
-
-  for await (const workspace of project.workspaces) {
+  for await (const workspace of workspaces) {
     if (isAstroWorkspace(workspace)) {
       scopes.push(astroScope(workspace))
       continue
@@ -84,10 +84,25 @@ export const resolveProjectTypecheckScopes = async (
     scopes.push({
       kind: 'project',
       exclude,
-      cwd: toNativeCwd(owner.cwd),
+      cwd: dirname(config),
       manifestPolicySources: getTypecheckManifestSources(project, owner),
     })
   }
+
+  return scopes
+}
+
+export const resolveProjectTypecheckScopes = async (
+  project: Project
+): Promise<ReadonlyArray<TypecheckScope>> => {
+  const exclude = excludeAstroSources(project)
+  const scopes = await resolveWorkspaceTypecheckScopes(
+    project,
+    project.workspaces,
+    new Set(),
+    exclude
+  )
+  const projectCwd = toNativeCwd(project.cwd)
 
   return scopes.length > 0 || exclude !== undefined
     ? scopes
@@ -113,24 +128,36 @@ export const resolveTargetTypecheckScopes = async (
     return resolveProjectTypecheckScopes(project)
   }
 
-  if (isAstroWorkspace(group.workspace)) return [astroScope(group.workspace)]
-
   const exclude = excludeAstroSources(project)
   const seenProjects = new Set<string>()
-  const scopes: Array<TypecheckScope> = project.workspaces
-    .filter(
-      (workspace) =>
-        isAstroWorkspace(workspace) &&
-        group.directories.targets.some(({ path }) => ppath.contains(path, workspace.cwd) !== null)
-    )
-    .map(astroScope)
+  const descendants = exclude
+    ? project.workspaces.filter(
+        (workspace) =>
+          workspace !== group.workspace &&
+          group.directories.targets.some(({ path }) => ppath.contains(path, workspace.cwd) !== null)
+      )
+    : []
+  const scopes = await resolveWorkspaceTypecheckScopes(project, descendants, seenProjects, exclude)
+
+  if (isAstroWorkspace(group.workspace)) {
+    return [astroScope(group.workspace), ...scopes]
+  }
 
   for await (const target of group.directories.targets) {
     const cwd = toNativePath(target.path)
     const config = await resolveTypecheckProjectConfig(cwd, projectCwd)
     const identity = config ?? cwd
 
-    if (!seenProjects.has(identity) && (config || scopes.length === 0)) {
+    const checkableDescendant = descendants.some((workspace) => {
+      const workspaceCwd = toNativeCwd(workspace.cwd)
+
+      return (
+        ppath.contains(target.path, workspace.cwd) !== null &&
+        scopes.some((scope) => scope.cwd === workspaceCwd)
+      )
+    })
+
+    if (!seenProjects.has(identity) && (config || !checkableDescendant)) {
       seenProjects.add(identity)
       scopes.push({ kind: 'project', cwd, exclude, manifestPolicySources: sources })
     }

@@ -11,6 +11,8 @@ import { tmpdir }                        from 'node:os'
 import { join }                          from 'node:path'
 import { test }                          from 'node:test'
 
+import { structUtils }                   from '@yarnpkg/core'
+
 import { createCommandInput }            from '@atls/raijin/commands'
 import { toPortableCwd }                 from '@atls/raijin/commands'
 
@@ -136,4 +138,38 @@ test('one source file remains a TypeScript files-mode input', async (t) => {
   assert.ok(scope)
   assert.equal(scope.kind, 'files')
   assert.deepEqual(scope.files, [join(cwd, 'packages/app/source.ts')])
+})
+
+test('a mixed parent directory resolves the Astro app and a separate TypeScript project', async (t) => {
+  const { cwd, project } = await createProject(false)
+
+  t.after(async () => rm(cwd, { recursive: true, force: true }))
+  await rm(join(cwd, 'tsconfig.json'))
+  await writeFile(join(cwd, 'packages/lib/tsconfig.json'), '{"files":["source.ts"]}')
+  const app = project.workspaces.find(
+    (workspace) => workspace.cwd === toPortableCwd(join(cwd, 'packages/app'))
+  )
+
+  assert.ok(app)
+  const astro = structUtils.makeDescriptor(structUtils.makeIdent(null, 'astro'), '6.4.8')
+  app.manifest.dependencies.set(astro.identHash, astro)
+
+  const [group] = await selectTargetGroups(
+    project,
+    createCommandInput({
+      cwd: project.cwd,
+      source: 'explicit',
+      targets: ['packages'],
+    })
+  )
+
+  assert.ok(group)
+  const scopes = await resolveTargetTypecheckScopes(project, group)
+  assert.deepEqual(
+    scopes.map(({ kind, cwd: scopeCwd }) => [kind, scopeCwd]),
+    [
+      ['astro', join(cwd, 'packages/app')],
+      ['project', join(cwd, 'packages/lib')],
+    ]
+  )
 })

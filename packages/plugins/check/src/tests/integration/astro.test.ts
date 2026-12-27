@@ -183,6 +183,18 @@ test(
             code: 1,
             stdout: /Cannot determine an Astro application/u,
           })
+          await rm(join(cwd, 'packages/lib/orphan.astro'))
+          await rm(join(cwd, 'tsconfig.json'))
+          await write(
+            'packages/lib/tsconfig.json',
+            '{"compilerOptions":{"module":"NodeNext","strict":true,"skipLibCheck":true},"files":["source.ts"]}\n'
+          )
+          await write(sibling, invalid)
+          await run('format', 'packages/lib')
+          await assert.rejects(run('check', '--verify', 'packages'), {
+            code: 1,
+            stdout: /TS2322/u,
+          })
         }
       })
     }
