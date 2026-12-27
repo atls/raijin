@@ -23,3 +23,28 @@ The Git pre-commit entry remains `yarn commit staged`. It uses `lint-staged` to
 operate on the Git index with the nearest checked-in project configuration,
 including its transaction and partially staged file handling. It is not a
 full-project `check` invocation.
+
+## Astro applications
+
+Declare Astro, @astrojs/check and TypeScript in the application workspace.
+Raijin runs the workspace's installed Astro checker during TypeCheck. A root
+check includes each Astro application once. To check one application from
+the root, use `yarn workspace site check --verify`. An explicit Astro file
+limits formatting and linting to the requested file and reports that type
+checking covers its application. Changed-workspace checks use the same
+dependency graph as other checks.
+
+Astro check generates its own .astro types on a clean checkout. Raijin skips the
+.astro and dist directories for Format, Lint and test discovery. For a custom output
+directory, include that path in the project's existing formatter, linter
+and test ignore options. Standalone Astro CLI commands keep Yarn's usual
+script and binary resolution.
+
+Raijin supplies the Astro Prettier parser on demand. Custom Prettier plugins
+and options retain precedence. The shared ESLint configuration includes
+the Astro plugin for .astro files. Custom ESLint configurations remain in
+control and can include the shared config through the existing eslintconfig
+export.
+
+The installed check regression exercises Astro 6.4.8, @astrojs/check 0.9.12
+and TypeScript 5.9.3 with Node 24 and Yarn 4.18.0 on PnP and node-modules.

@@ -2,6 +2,7 @@ import type { Linter }        from 'eslint'
 
 import nextjsPlugin           from '@next/eslint-plugin-next'
 import typescriptEslintPlugin from '@typescript-eslint/eslint-plugin'
+import astroPlugin            from 'eslint-plugin-astro'
 import parser                 from '@typescript-eslint/parser'
 // @ts-expect-error: Invalid import
 import jsxA11yPlugin          from 'eslint-plugin-jsx-a11y'
@@ -30,6 +31,7 @@ type EslintPlugin = NonNullable<Linter.Config['plugins']>[string]
 const config: Array<Linter.Config> = [
   {
     files: ['**/*.{js,mjs,cjs,jsx,ts,tsx}'],
+    ignores: ['**/*.astro/**'],
     rules: {
       ...typescript,
       ...security,
@@ -92,10 +94,17 @@ const config: Array<Linter.Config> = [
   },
   {
     files: ['**/*.{js,mjs,cjs,jsx}'],
+    ignores: ['**/*.astro/**'],
     rules: {
       ...typeAwareJavaScriptRules,
       '@typescript-eslint/explicit-module-boundary-types': 'off',
       '@typescript-eslint/explicit-function-return-type': 'off',
+    },
+  },
+  {
+    files: ['**/astro.config.{js,mjs,cjs}'],
+    languageOptions: {
+      parserOptions: { project: false, projectService: false },
     },
   },
   {
@@ -147,4 +156,16 @@ const config: Array<Linter.Config> = [
   },
 ]
 
-export default config
+const astroConfig = astroPlugin.configs['flat/recommended'].map((item) => ({
+  ...item,
+  files: item.files ?? ['**/*.astro'],
+}))
+
+export default [
+  ...config,
+  ...astroConfig,
+  {
+    files: ['**/*.astro'],
+    languageOptions: { parserOptions: { parser } },
+  },
+]

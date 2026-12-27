@@ -219,6 +219,16 @@ test('packed Raijin package and checked runtime bootstrap project and library, t
         '{"name":"existing","type":"module","scripts":{"verify":"node verify.js"}}\n'
       )
       await writeFile(join(cwd, 'tsconfig.json'), '{"compilerOptions":{"strict":false}}\n')
+      const applicationConfigs = {
+        'astro.config.mjs':
+          "import { defineConfig } from 'astro/config'\nexport default defineConfig({ vite: { resolve: { alias: { '@ui': './src/ui' } } }, integrations: [] })\n",
+        'vite.config.ts': "export default { resolve: { alias: { '@ui': './src/ui' } } }\n",
+      }
+
+      await Promise.all(
+        Object.entries(applicationConfigs).map(async ([name, contents]) =>
+          writeFile(join(cwd, name), contents))
+      )
       const template = join(cwd, 'git-template')
 
       await mkdir(template)
@@ -250,6 +260,11 @@ test('packed Raijin package and checked runtime bootstrap project and library, t
           followYarnPath: true,
         }),
         `${expectedYarnVersion}\n`
+      )
+      await Promise.all(
+        Object.entries(applicationConfigs).map(async ([name, contents]) => {
+          assert.equal(await readFile(join(cwd, name), 'utf8'), contents)
+        })
       )
       assert.equal((await readdir(cwd)).includes('eslint.config.mjs'), false)
       return

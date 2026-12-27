@@ -16,6 +16,8 @@ import { typecheckProjectSources }            from '@atls/yarn-plugin-typescript
 import { writeCompleted }                     from '@atls/yarn-plugin-typescript'
 import { writeManagedError }                  from '@atls/yarn-plugin-typescript'
 
+import { checkAstro }                         from './typecheck/astro.js'
+
 type CheckStage = {
   readonly name: string
   readonly run: () => Promise<number>
@@ -124,9 +126,16 @@ export const runCheckPolicy = async (input: CheckPolicyInput): Promise<number> =
         let failed = false
 
         for await (const scope of scopes) {
+          if (scope.kind === 'astro') {
+            stdout.write(`Astro check (application scope): ${scope.workspace.relativeCwd}\n`)
+            failed = (await checkAstro(scope.workspace, stdout, stderr)) !== 0 || failed
+            continue
+          }
+
           const result = await typecheckProjectSources({
             cwd: scope.cwd,
             projectCwd,
+            exclude: scope.exclude,
             manifestPolicySources: scope.manifestPolicySources,
             ...(scope.kind === 'files'
               ? { kind: 'files' as const, files: scope.files }

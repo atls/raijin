@@ -12,7 +12,8 @@ const createDiagnosticsProgram = (
   commandLine: TypeScriptRuntime.ParsedCommandLine,
   typecheckSkipLibCheck: boolean | undefined,
   typescript: typeof TypeScriptRuntime,
-  files?: ReadonlyArray<string>
+  files?: ReadonlyArray<string>,
+  exclude?: (file: string) => boolean
 ): TypeScriptRuntime.Program => {
   const options: TypeScriptRuntime.CompilerOptions = {
     ...commandLine.options,
@@ -24,7 +25,7 @@ const createDiagnosticsProgram = (
   })
 
   return typescript.createProgram({
-    rootNames: files ?? commandLine.fileNames,
+    rootNames: (files ?? commandLine.fileNames).filter((file) => !exclude?.(file)),
     options,
     host,
     configFileParsingDiagnostics: commandLine.errors,
@@ -35,7 +36,8 @@ const createDiagnosticsProgram = (
 const checkResolvedReferences = (
   rootProgram: TypeScriptRuntime.Program,
   typecheckSkipLibCheck: boolean | undefined,
-  typescript: typeof TypeScriptRuntime
+  typescript: typeof TypeScriptRuntime,
+  exclude?: (file: string) => boolean
 ): ReadonlyArray<TypeScriptRuntime.Diagnostic> => {
   const diagnostics: Array<TypeScriptRuntime.Diagnostic> = []
   const checkedProjectPaths = new Set<string>()
@@ -44,7 +46,11 @@ const checkResolvedReferences = (
     references: ReadonlyArray<TypeScriptRuntime.ResolvedProjectReference | undefined> | undefined
   ): void => {
     references?.forEach((reference) => {
-      if (!reference || checkedProjectPaths.has(reference.sourceFile.fileName)) {
+      if (
+        !reference ||
+        checkedProjectPaths.has(reference.sourceFile.fileName) ||
+        exclude?.(reference.sourceFile.fileName)
+      ) {
         return
       }
 
@@ -53,7 +59,9 @@ const checkResolvedReferences = (
       const program = createDiagnosticsProgram(
         reference.commandLine,
         typecheckSkipLibCheck,
-        typescript
+        typescript,
+        undefined,
+        exclude
       )
 
       diagnostics.push(...typescript.getPreEmitDiagnostics(program))
@@ -120,11 +128,15 @@ export const checkProject = (
     rootCommandLine,
     typecheckSkipLibCheck,
     typescript,
-    input.kind === 'files' ? input.files : undefined
+    input.kind === 'files' ? input.files : undefined,
+    input.exclude
   )
   const diagnostics = [...parseDiagnostics, ...typescript.getPreEmitDiagnostics(rootProgram)]
 
   return input.kind === 'files'
     ? diagnostics
-    : [...diagnostics, ...checkResolvedReferences(rootProgram, typecheckSkipLibCheck, typescript)]
+    : [
+        ...diagnostics,
+        ...checkResolvedReferences(rootProgram, typecheckSkipLibCheck, typescript, input.exclude),
+      ]
 }

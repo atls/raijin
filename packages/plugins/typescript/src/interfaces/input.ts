@@ -6,6 +6,7 @@ export type TypecheckManifestPolicySource = {
 type TypecheckProjectFields = {
   readonly cwd: string
   readonly projectCwd: string
+  readonly exclude?: (file: string) => boolean
   readonly manifestPolicySources?: ReadonlyArray<TypecheckManifestPolicySource>
 }
 

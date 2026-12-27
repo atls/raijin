@@ -48,7 +48,7 @@ const createProject = async (
   const workspace = (path: string): Workspace =>
     ({
       cwd: toPortableCwd(path),
-      manifest: { raw: {} },
+      manifest: { raw: {}, dependencies: new Map(), devDependencies: new Map() },
     }) as Workspace
   const root = workspace(cwd)
   const app = workspace(appCwd)

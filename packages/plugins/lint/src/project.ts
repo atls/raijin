@@ -20,6 +20,7 @@ const BASELINE_IGNORE_PATTERNS = [
   '.pnp.loader.mjs',
   '.yarn/**',
   '**/.next/**',
+  '**/.astro/**',
   '**/build/**',
   '**/bundles/**',
   '**/coverage/**',

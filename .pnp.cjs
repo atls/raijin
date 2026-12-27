@@ -350,6 +350,137 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@astrojs/compiler", [\
+      ["npm:3.0.1", {\
+        "packageLocation": "../.yarn/berry/cache/@astrojs-compiler-npm-3.0.1-5ed5cdab6f-10.zip/node_modules/@astrojs/compiler/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler", "npm:3.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "../.yarn/berry/cache/@astrojs-compiler-binding-npm-0.5.3-1d5a6b9493-10.zip/node_modules/@astrojs/compiler-binding/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-android-arm64", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-darwin-arm64", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-darwin-x64", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-linux-arm64-gnu", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-linux-arm64-musl", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-linux-x64-gnu", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-linux-x64-musl", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-wasm32-wasi", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-win32-arm64-msvc", "npm:0.5.3"],\
+          ["@astrojs/compiler-binding-win32-x64-msvc", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-android-arm64", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-android-arm64-npm-0.5.3-2f698609a0/node_modules/@astrojs/compiler-binding-android-arm64/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-android-arm64", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-darwin-arm64", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-darwin-arm64-npm-0.5.3-dca72e1319/node_modules/@astrojs/compiler-binding-darwin-arm64/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-darwin-arm64", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-darwin-x64", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-darwin-x64-npm-0.5.3-a1c12fcf51/node_modules/@astrojs/compiler-binding-darwin-x64/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-darwin-x64", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-linux-arm64-gnu", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-linux-arm64-gnu-npm-0.5.3-abb57061b0/node_modules/@astrojs/compiler-binding-linux-arm64-gnu/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-linux-arm64-gnu", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-linux-arm64-musl", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-linux-arm64-musl-npm-0.5.3-bc62c35149/node_modules/@astrojs/compiler-binding-linux-arm64-musl/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-linux-arm64-musl", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-linux-x64-gnu", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-linux-x64-gnu-npm-0.5.3-9516e72a65/node_modules/@astrojs/compiler-binding-linux-x64-gnu/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-linux-x64-gnu", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-linux-x64-musl", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-linux-x64-musl-npm-0.5.3-54347788e7/node_modules/@astrojs/compiler-binding-linux-x64-musl/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-linux-x64-musl", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-wasm32-wasi", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-wasm32-wasi-npm-0.5.3-6f6ccf2a8c/node_modules/@astrojs/compiler-binding-wasm32-wasi/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-wasm32-wasi", "npm:0.5.3"],\
+          ["@emnapi/core", "npm:1.11.3"],\
+          ["@emnapi/runtime", "npm:1.11.3"],\
+          ["@napi-rs/wasm-runtime", "virtual:6f6ccf2a8cdd6b0f43e5e405c54bbe81e20289fbebaf87ab6b23ae47baa2f67d277ffd13f46fec6251f915a2f878a1848924cec852dfaf952368654dff6461b7#npm:1.3.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-win32-arm64-msvc", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-win32-arm64-msvc-npm-0.5.3-b3ee503bc6/node_modules/@astrojs/compiler-binding-win32-arm64-msvc/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-win32-arm64-msvc", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-binding-win32-x64-msvc", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "./.yarn/unplugged/@astrojs-compiler-binding-win32-x64-msvc-npm-0.5.3-3d54390239/node_modules/@astrojs/compiler-binding-win32-x64-msvc/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding-win32-x64-msvc", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@astrojs/compiler-rs", [\
+      ["npm:0.5.3", {\
+        "packageLocation": "../.yarn/berry/cache/@astrojs-compiler-rs-npm-0.5.3-894dd9690f-10.zip/node_modules/@astrojs/compiler-rs/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-binding", "npm:0.5.3"],\
+          ["@astrojs/compiler-rs", "npm:0.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@atls/cli-ui", [\
       ["virtual:2ca261e6a1ee7391606a75ada244b5b067c85b2b4300bcbae4331a7d45ce31bc8ca56dac62400ecfb0521e54657ebb0614758732e1b94b8743ae21f5cb85990a#workspace:packages/cli-ui", {\
         "packageLocation": "./.yarn/__virtual__/@atls-cli-ui-virtual-9536fbcbd6/1/packages/cli-ui/",\
@@ -454,6 +585,7 @@ const RAW_RUNTIME_STATE =
           ["@yarnpkg/fslib", "npm:3.1.5"],\
           ["esbuild", "npm:0.25.12"],\
           ["eslint", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:9.39.5"],\
+          ["eslint-plugin-astro", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:1.7.0"],\
           ["eslint-plugin-jsx-a11y", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:6.10.2"],\
           ["eslint-plugin-n", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:18.6.0"],\
           ["eslint-plugin-perfectionist", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:5.12.1"],\
@@ -466,6 +598,7 @@ const RAW_RUNTIME_STATE =
           ["husky", "npm:9.1.7"],\
           ["node-loader", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:2.1.0"],\
           ["prettier", "npm:3.9.8"],\
+          ["prettier-plugin-astro", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:1.1.2"],\
           ["protocol-buffers-schema", "npm:3.6.1"],\
           ["rxjs", "npm:7.8.2"],\
           ["sort-package-json", "npm:4.0.0"],\
@@ -1998,6 +2131,37 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@emnapi/core", [\
+      ["npm:1.11.3", {\
+        "packageLocation": "../.yarn/berry/cache/@emnapi-core-npm-1.11.3-35274357a9-10.zip/node_modules/@emnapi/core/",\
+        "packageDependencies": [\
+          ["@emnapi/core", "npm:1.11.3"],\
+          ["@emnapi/wasi-threads", "npm:1.2.3"],\
+          ["tslib", "npm:2.8.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@emnapi/runtime", [\
+      ["npm:1.11.3", {\
+        "packageLocation": "../.yarn/berry/cache/@emnapi-runtime-npm-1.11.3-92f9e84cee-10.zip/node_modules/@emnapi/runtime/",\
+        "packageDependencies": [\
+          ["@emnapi/runtime", "npm:1.11.3"],\
+          ["tslib", "npm:2.8.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@emnapi/wasi-threads", [\
+      ["npm:1.2.3", {\
+        "packageLocation": "../.yarn/berry/cache/@emnapi-wasi-threads-npm-1.2.3-5cefb475ad-10.zip/node_modules/@emnapi/wasi-threads/",\
+        "packageDependencies": [\
+          ["@emnapi/wasi-threads", "npm:1.2.3"],\
+          ["tslib", "npm:2.8.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@esbuild/aix-ppc64", [\
       ["npm:0.25.12", {\
         "packageLocation": "./.yarn/unplugged/@esbuild-aix-ppc64-npm-0.25.12-8c22abd617/node_modules/@esbuild/aix-ppc64/",\
@@ -2644,6 +2808,33 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@napi-rs/wasm-runtime", [\
+      ["npm:1.3.1", {\
+        "packageLocation": "../.yarn/berry/cache/@napi-rs-wasm-runtime-npm-1.3.1-766c39309f-10.zip/node_modules/@napi-rs/wasm-runtime/",\
+        "packageDependencies": [\
+          ["@napi-rs/wasm-runtime", "npm:1.3.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:6f6ccf2a8cdd6b0f43e5e405c54bbe81e20289fbebaf87ab6b23ae47baa2f67d277ffd13f46fec6251f915a2f878a1848924cec852dfaf952368654dff6461b7#npm:1.3.1", {\
+        "packageLocation": "./.yarn/__virtual__/@napi-rs-wasm-runtime-virtual-06c4f2d926/2/.yarn/berry/cache/@napi-rs-wasm-runtime-npm-1.3.1-766c39309f-10.zip/node_modules/@napi-rs/wasm-runtime/",\
+        "packageDependencies": [\
+          ["@emnapi/core", "npm:1.11.3"],\
+          ["@emnapi/runtime", "npm:1.11.3"],\
+          ["@napi-rs/wasm-runtime", "virtual:6f6ccf2a8cdd6b0f43e5e405c54bbe81e20289fbebaf87ab6b23ae47baa2f67d277ffd13f46fec6251f915a2f878a1848924cec852dfaf952368654dff6461b7#npm:1.3.1"],\
+          ["@tybys/wasm-util", "npm:0.11.3"],\
+          ["@types/emnapi__core", null],\
+          ["@types/emnapi__runtime", null]\
+        ],\
+        "packagePeers": [\
+          "@emnapi/core",\
+          "@emnapi/runtime",\
+          "@types/emnapi__core",\
+          "@types/emnapi__runtime"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@next/eslint-plugin-next", [\
       ["npm:16.3.5", {\
         "packageLocation": "../.yarn/berry/cache/@next-eslint-plugin-next-npm-16.3.5-128e15d4dc-10.zip/node_modules/@next/eslint-plugin-next/",\
@@ -2821,6 +3012,24 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@pkgr/core", [\
+      ["npm:0.3.6", {\
+        "packageLocation": "../.yarn/berry/cache/@pkgr-core-npm-0.3.6-461387ae5e-10.zip/node_modules/@pkgr/core/",\
+        "packageDependencies": [\
+          ["@pkgr/core", "npm:0.3.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@prettier/parse-srcset", [\
+      ["npm:3.1.0", {\
+        "packageLocation": "../.yarn/berry/cache/@prettier-parse-srcset-npm-3.1.0-a73415aa94-10.zip/node_modules/@prettier/parse-srcset/",\
+        "packageDependencies": [\
+          ["@prettier/parse-srcset", "npm:3.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@sec-ant/readable-stream", [\
       ["npm:0.4.1", {\
         "packageLocation": "../.yarn/berry/cache/@sec-ant-readable-stream-npm-0.4.1-12d52145e0-10.zip/node_modules/@sec-ant/readable-stream/",\
@@ -2974,6 +3183,15 @@ const RAW_RUNTIME_STATE =
           ["@tufjs/canonical-json", "npm:2.0.0"],\
           ["@tufjs/models", "npm:4.1.0"],\
           ["minimatch", "npm:10.2.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@tybys/wasm-util", [\
+      ["npm:0.11.3", {\
+        "packageLocation": "../.yarn/berry/cache/@tybys-wasm-util-npm-0.11.3-be3e8b9c1b-10.zip/node_modules/@tybys/wasm-util/",\
+        "packageDependencies": [\
+          ["@tybys/wasm-util", "npm:0.11.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -3344,6 +3562,15 @@ const RAW_RUNTIME_STATE =
           ["@typescript-eslint/visitor-keys", "npm:8.70.1"]\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["npm:8.77.0", {\
+        "packageLocation": "../.yarn/berry/cache/@typescript-eslint-scope-manager-npm-8.77.0-277dd0aeb3-10.zip/node_modules/@typescript-eslint/scope-manager/",\
+        "packageDependencies": [\
+          ["@typescript-eslint/scope-manager", "npm:8.77.0"],\
+          ["@typescript-eslint/types", "npm:8.77.0"],\
+          ["@typescript-eslint/visitor-keys", "npm:8.77.0"]\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["@typescript-eslint/tsconfig-utils", [\
@@ -3417,6 +3644,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../.yarn/berry/cache/@typescript-eslint-types-npm-8.70.1-32d7b5396b-10.zip/node_modules/@typescript-eslint/types/",\
         "packageDependencies": [\
           ["@typescript-eslint/types", "npm:8.70.1"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:8.77.0", {\
+        "packageLocation": "../.yarn/berry/cache/@typescript-eslint-types-npm-8.77.0-76f4f3cf5a-10.zip/node_modules/@typescript-eslint/types/",\
+        "packageDependencies": [\
+          ["@typescript-eslint/types", "npm:8.77.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -3531,6 +3765,15 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@typescript-eslint/types", "npm:8.70.1"],\
           ["@typescript-eslint/visitor-keys", "npm:8.70.1"],\
+          ["eslint-visitor-keys", "npm:5.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:8.77.0", {\
+        "packageLocation": "../.yarn/berry/cache/@typescript-eslint-visitor-keys-npm-8.77.0-f1eeae2541-10.zip/node_modules/@typescript-eslint/visitor-keys/",\
+        "packageDependencies": [\
+          ["@typescript-eslint/types", "npm:8.77.0"],\
+          ["@typescript-eslint/visitor-keys", "npm:8.77.0"],\
           ["eslint-visitor-keys", "npm:5.0.1"]\
         ],\
         "linkType": "HARD"\
@@ -6029,6 +6272,50 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["astro-eslint-parser", [\
+      ["npm:1.4.0", {\
+        "packageLocation": "../.yarn/berry/cache/astro-eslint-parser-npm-1.4.0-65a157e902-10.zip/node_modules/astro-eslint-parser/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler", "npm:3.0.1"],\
+          ["@typescript-eslint/scope-manager", "npm:8.77.0"],\
+          ["@typescript-eslint/types", "npm:8.77.0"],\
+          ["astro-eslint-parser", "npm:1.4.0"],\
+          ["astrojs-compiler-sync", "virtual:65a157e9026ed5451f56bf2a9ca7872414a116960ad1c8f8b58d5d0ed2220167327f8d88ec9171a6f232302174f7028fe64ec7633e05dd3f79b47f3cf57db6f9#npm:1.1.1"],\
+          ["debug", "virtual:2ed0814e144e031e4d88e9e132d455f02399bfd8597541ff0fd6b26c3f576c48280865416cf6f9266947f53f58d49d755a71789ebfa2faf61c00a4985b021ce1#npm:4.3.7"],\
+          ["entities", "npm:7.0.1"],\
+          ["eslint-scope", "npm:8.4.0"],\
+          ["eslint-visitor-keys", "npm:4.2.1"],\
+          ["espree", "npm:10.4.0"],\
+          ["fast-glob", "npm:3.3.3"],\
+          ["is-glob", "npm:4.0.3"],\
+          ["semver", "npm:7.8.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["astrojs-compiler-sync", [\
+      ["npm:1.1.1", {\
+        "packageLocation": "../.yarn/berry/cache/astrojs-compiler-sync-npm-1.1.1-c2a33958f3-10.zip/node_modules/astrojs-compiler-sync/",\
+        "packageDependencies": [\
+          ["astrojs-compiler-sync", "npm:1.1.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:65a157e9026ed5451f56bf2a9ca7872414a116960ad1c8f8b58d5d0ed2220167327f8d88ec9171a6f232302174f7028fe64ec7633e05dd3f79b47f3cf57db6f9#npm:1.1.1", {\
+        "packageLocation": "./.yarn/__virtual__/astrojs-compiler-sync-virtual-57c11f60f3/2/.yarn/berry/cache/astrojs-compiler-sync-npm-1.1.1-c2a33958f3-10.zip/node_modules/astrojs-compiler-sync/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler", "npm:3.0.1"],\
+          ["@types/astrojs__compiler", null],\
+          ["astrojs-compiler-sync", "virtual:65a157e9026ed5451f56bf2a9ca7872414a116960ad1c8f8b58d5d0ed2220167327f8d88ec9171a6f232302174f7028fe64ec7633e05dd3f79b47f3cf57db6f9#npm:1.1.1"],\
+          ["synckit", "npm:0.11.13"]\
+        ],\
+        "packagePeers": [\
+          "@astrojs/compiler",\
+          "@types/astrojs__compiler"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["atomic-sleep", [\
       ["npm:1.0.0", {\
         "packageLocation": "../.yarn/berry/cache/atomic-sleep-npm-1.0.0-17d8a762a3-10.zip/node_modules/atomic-sleep/",\
@@ -7006,6 +7293,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["entities", [\
+      ["npm:7.0.1", {\
+        "packageLocation": "../.yarn/berry/cache/entities-npm-7.0.1-61f8ba3430-10.zip/node_modules/entities/",\
+        "packageDependencies": [\
+          ["entities", "npm:7.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["environment", [\
       ["npm:1.1.0", {\
         "packageLocation": "../.yarn/berry/cache/environment-npm-1.1.0-3f2409b698-10.zip/node_modules/environment/",\
@@ -7383,6 +7679,13 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "SOFT"\
       }],\
+      ["npm:0.6.5", {\
+        "packageLocation": "../.yarn/berry/cache/eslint-compat-utils-npm-0.6.5-d081a13dfe-10.zip/node_modules/eslint-compat-utils/",\
+        "packageDependencies": [\
+          ["eslint-compat-utils", "npm:0.6.5"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
       ["virtual:a448c9a2662b2f5a1732da3b31e8faf5dbf0be379d28b0ca355859a9b849c39c508add0891d2c0f21cdc8b0f48bfae0e6bf528ac29a066914b5b5fd3e6c2efa0#npm:0.5.1", {\
         "packageLocation": "./.yarn/__virtual__/eslint-compat-utils-virtual-044d97f4f9/2/.yarn/berry/cache/eslint-compat-utils-npm-0.5.1-f1f8ade49a-10.zip/node_modules/eslint-compat-utils/",\
         "packageDependencies": [\
@@ -7390,6 +7693,50 @@ const RAW_RUNTIME_STATE =
           ["eslint", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:9.39.5"],\
           ["eslint-compat-utils", "virtual:a448c9a2662b2f5a1732da3b31e8faf5dbf0be379d28b0ca355859a9b849c39c508add0891d2c0f21cdc8b0f48bfae0e6bf528ac29a066914b5b5fd3e6c2efa0#npm:0.5.1"],\
           ["semver", "npm:7.6.3"]\
+        ],\
+        "packagePeers": [\
+          "@types/eslint",\
+          "eslint"\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["virtual:b73e80b83bb97edeb58014bdf5b85794425a7742d7068a03b92a21b8b6220154b7ef118a06ecf98206d7c56795161c7dcd395db70a6fb5a5c538d81161aff0cc#npm:0.6.5", {\
+        "packageLocation": "./.yarn/__virtual__/eslint-compat-utils-virtual-5c226eecb8/2/.yarn/berry/cache/eslint-compat-utils-npm-0.6.5-d081a13dfe-10.zip/node_modules/eslint-compat-utils/",\
+        "packageDependencies": [\
+          ["@types/eslint", null],\
+          ["eslint", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:9.39.5"],\
+          ["eslint-compat-utils", "virtual:b73e80b83bb97edeb58014bdf5b85794425a7742d7068a03b92a21b8b6220154b7ef118a06ecf98206d7c56795161c7dcd395db70a6fb5a5c538d81161aff0cc#npm:0.6.5"],\
+          ["semver", "npm:7.6.3"]\
+        ],\
+        "packagePeers": [\
+          "@types/eslint",\
+          "eslint"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["eslint-plugin-astro", [\
+      ["npm:1.7.0", {\
+        "packageLocation": "../.yarn/berry/cache/eslint-plugin-astro-npm-1.7.0-87c3266080-10.zip/node_modules/eslint-plugin-astro/",\
+        "packageDependencies": [\
+          ["eslint-plugin-astro", "npm:1.7.0"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:1.7.0", {\
+        "packageLocation": "./.yarn/__virtual__/eslint-plugin-astro-virtual-b73e80b83b/2/.yarn/berry/cache/eslint-plugin-astro-npm-1.7.0-87c3266080-10.zip/node_modules/eslint-plugin-astro/",\
+        "packageDependencies": [\
+          ["@eslint-community/eslint-utils", "virtual:9793c3822fb87a757161c878e75e1d75bb907d598f1ab5df0d6eefc342ce3611b8b6f33062962191e1528e1352a70fc286f39be3b6a443dede75c36b595f7e0d#npm:4.10.1"],\
+          ["@jridgewell/sourcemap-codec", "npm:1.5.0"],\
+          ["@types/eslint", null],\
+          ["@typescript-eslint/types", "npm:8.77.0"],\
+          ["astro-eslint-parser", "npm:1.4.0"],\
+          ["eslint", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:9.39.5"],\
+          ["eslint-compat-utils", "virtual:b73e80b83bb97edeb58014bdf5b85794425a7742d7068a03b92a21b8b6220154b7ef118a06ecf98206d7c56795161c7dcd395db70a6fb5a5c538d81161aff0cc#npm:0.6.5"],\
+          ["eslint-plugin-astro", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:1.7.0"],\
+          ["globals", "npm:16.5.0"],\
+          ["postcss", "npm:8.5.35"],\
+          ["postcss-selector-parser", "npm:7.2.1"]\
         ],\
         "packagePeers": [\
           "@types/eslint",\
@@ -8218,6 +8565,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../.yarn/berry/cache/globals-npm-15.13.0-ccaf286efa-10.zip/node_modules/globals/",\
         "packageDependencies": [\
           ["globals", "npm:15.13.0"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:16.5.0", {\
+        "packageLocation": "../.yarn/berry/cache/globals-npm-16.5.0-9e83817f44-10.zip/node_modules/globals/",\
+        "packageDependencies": [\
+          ["globals", "npm:16.5.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9755,6 +10109,13 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["nanoid", [\
+      ["npm:3.3.20", {\
+        "packageLocation": "../.yarn/berry/cache/nanoid-npm-3.3.20-aad4bb378d-10.zip/node_modules/nanoid/",\
+        "packageDependencies": [\
+          ["nanoid", "npm:3.3.20"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
       ["npm:5.1.16", {\
         "packageLocation": "../.yarn/berry/cache/nanoid-npm-5.1.16-4584eba352-10.zip/node_modules/nanoid/",\
         "packageDependencies": [\
@@ -10231,6 +10592,28 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["postcss", [\
+      ["npm:8.5.35", {\
+        "packageLocation": "../.yarn/berry/cache/postcss-npm-8.5.35-a23dbb1e5e-10.zip/node_modules/postcss/",\
+        "packageDependencies": [\
+          ["nanoid", "npm:3.3.20"],\
+          ["picocolors", "npm:1.1.1"],\
+          ["postcss", "npm:8.5.35"],\
+          ["source-map-js", "npm:1.3.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["postcss-selector-parser", [\
+      ["npm:7.2.1", {\
+        "packageLocation": "../.yarn/berry/cache/postcss-selector-parser-npm-7.2.1-46015fb2c9-10.zip/node_modules/postcss-selector-parser/",\
+        "packageDependencies": [\
+          ["postcss-selector-parser", "npm:7.2.1"],\
+          ["util-deprecate", "npm:1.0.2"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["prelude-ls", [\
       ["npm:1.2.1", {\
         "packageLocation": "../.yarn/berry/cache/prelude-ls-npm-1.2.1-3e4d272a55-10.zip/node_modules/prelude-ls/",\
@@ -10245,6 +10628,31 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/unplugged/prettier-npm-3.9.8-317d497adb/node_modules/prettier/",\
         "packageDependencies": [\
           ["prettier", "npm:3.9.8"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["prettier-plugin-astro", [\
+      ["npm:1.1.2", {\
+        "packageLocation": "../.yarn/berry/cache/prettier-plugin-astro-npm-1.1.2-abec10346b-10.zip/node_modules/prettier-plugin-astro/",\
+        "packageDependencies": [\
+          ["prettier-plugin-astro", "npm:1.1.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:1.1.2", {\
+        "packageLocation": "./.yarn/__virtual__/prettier-plugin-astro-virtual-3757ca9de7/2/.yarn/berry/cache/prettier-plugin-astro-npm-1.1.2-abec10346b-10.zip/node_modules/prettier-plugin-astro/",\
+        "packageDependencies": [\
+          ["@astrojs/compiler-rs", "npm:0.5.3"],\
+          ["@prettier/parse-srcset", "npm:3.1.0"],\
+          ["@types/prettier", null],\
+          ["prettier", "npm:3.9.8"],\
+          ["prettier-plugin-astro", "virtual:51b843830b759e70a0d31f353665bb31325a6cbab3f20887563d62a05cd97d426d649a7f366feb6e8768b68d251c2cca71730a99b823515b8d11399ded4b6be9#npm:1.1.2"],\
+          ["sass-formatter", "npm:0.8.0"]\
+        ],\
+        "packagePeers": [\
+          "@types/prettier",\
+          "prettier"\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10655,6 +11063,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["s.color", [\
+      ["npm:0.0.15", {\
+        "packageLocation": "../.yarn/berry/cache/s.color-npm-0.0.15-13058a3420-10.zip/node_modules/s.color/",\
+        "packageDependencies": [\
+          ["s.color", "npm:0.0.15"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["safe-array-concat", [\
       ["npm:1.1.3", {\
         "packageLocation": "../.yarn/berry/cache/safe-array-concat-npm-1.1.3-dab0384e54-10.zip/node_modules/safe-array-concat/",\
@@ -10720,6 +11137,16 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["sass-formatter", [\
+      ["npm:0.8.0", {\
+        "packageLocation": "../.yarn/berry/cache/sass-formatter-npm-0.8.0-99bce71630-10.zip/node_modules/sass-formatter/",\
+        "packageDependencies": [\
+          ["sass-formatter", "npm:0.8.0"],\
+          ["suf-log", "npm:2.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["scheduler", [\
       ["npm:0.20.2", {\
         "packageLocation": "../.yarn/berry/cache/scheduler-npm-0.20.2-90beaecfba-10.zip/node_modules/scheduler/",\
@@ -10771,6 +11198,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../.yarn/berry/cache/semver-npm-7.8.5-785968bbf9-10.zip/node_modules/semver/",\
         "packageDependencies": [\
           ["semver", "npm:7.8.5"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:7.8.6", {\
+        "packageLocation": "../.yarn/berry/cache/semver-npm-7.8.6-233581c96f-10.zip/node_modules/semver/",\
+        "packageDependencies": [\
+          ["semver", "npm:7.8.6"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11046,6 +11480,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["source-map-js", [\
+      ["npm:1.3.0", {\
+        "packageLocation": "../.yarn/berry/cache/source-map-js-npm-1.3.0-4d9ef193cc-10.zip/node_modules/source-map-js/",\
+        "packageDependencies": [\
+          ["source-map-js", "npm:1.3.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["source-map-support", [\
       ["npm:0.5.21", {\
         "packageLocation": "../.yarn/berry/cache/source-map-support-npm-0.5.21-09ca99e250-10.zip/node_modules/source-map-support/",\
@@ -11286,6 +11729,16 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["suf-log", [\
+      ["npm:2.5.3", {\
+        "packageLocation": "../.yarn/berry/cache/suf-log-npm-2.5.3-214fc4da95-10.zip/node_modules/suf-log/",\
+        "packageDependencies": [\
+          ["s.color", "npm:0.0.15"],\
+          ["suf-log", "npm:2.5.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["supports-color", [\
       ["npm:5.5.0", {\
         "packageLocation": "../.yarn/berry/cache/supports-color-npm-5.5.0-183ac537bc-10.zip/node_modules/supports-color/",\
@@ -11335,6 +11788,16 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../.yarn/berry/cache/supports-preserve-symlinks-flag-npm-1.0.0-f17c4d0028-10.zip/node_modules/supports-preserve-symlinks-flag/",\
         "packageDependencies": [\
           ["supports-preserve-symlinks-flag", "npm:1.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["synckit", [\
+      ["npm:0.11.13", {\
+        "packageLocation": "../.yarn/berry/cache/synckit-npm-0.11.13-9f632ac0c6-10.zip/node_modules/synckit/",\
+        "packageDependencies": [\
+          ["@pkgr/core", "npm:0.3.6"],\
+          ["synckit", "npm:0.11.13"]\
         ],\
         "linkType": "HARD"\
       }]\
