@@ -1,42 +1,37 @@
-import type { CommandInput }                  from '@atls/raijin/commands'
-import type { TypecheckManifestPolicySource } from '@atls/yarn-plugin-typescript'
-import type { Writable }                      from 'node:stream'
+import type { TestScenario }    from '@atls/yarn-plugin-test'
+import type { Writable }        from 'node:stream'
 
-import type { TypecheckScope }                from './typecheck/projects.js'
+import type { CheckPlan }       from './plan.js'
+import type { TestCheckScope }  from './plan.js'
 
-import { createCommandInput }                 from '@atls/raijin/commands'
-import { toNativePath }                       from '@atls/raijin/filesystem'
-import { toPortablePath }                     from '@atls/raijin/filesystem'
-import { formatProjectSources }               from '@atls/yarn-plugin-format'
-import { lintProjectSources }                 from '@atls/yarn-plugin-lint'
-import { writeLintResult }                    from '@atls/yarn-plugin-lint'
-import { discoverProjectTests }               from '@atls/yarn-plugin-test'
-import { testProject }                        from '@atls/yarn-plugin-test'
-import { typecheckProjectSources }            from '@atls/yarn-plugin-typescript'
-import { writeCompleted }                     from '@atls/yarn-plugin-typescript'
-import { writeManagedError }                  from '@atls/yarn-plugin-typescript'
+import { toNativePath }         from '@atls/raijin/filesystem'
+import { formatProjectSources } from '@atls/yarn-plugin-format'
+import { lintProjectSources }   from '@atls/yarn-plugin-lint'
+import { writeLintResult }      from '@atls/yarn-plugin-lint'
+import { discoverProjectTests } from '@atls/yarn-plugin-test'
+import { testProject }          from '@atls/yarn-plugin-test'
 
-import { checkAstro }                         from './typecheck/astro.js'
+import { runTypecheck }         from './typecheck/run.js'
 
 type CheckStage = {
   readonly name: string
   readonly run: () => Promise<number>
 }
 
-export type CheckPolicyInput = {
-  readonly cwd: string
-  readonly projectCwd: string
-  readonly pnpIgnorePatterns?: ReadonlyArray<string>
+type CheckPolicyOptions = {
   readonly verify: boolean
-  readonly skipTypecheck?: boolean
-  readonly targets?: CommandInput
-  readonly testTargets?: CommandInput
-  readonly typecheckScopes?: ReadonlyArray<TypecheckScope>
-  readonly workspaceCwds?: ReadonlyArray<string>
-  readonly workspacePackageNames: ReadonlyArray<string>
-  readonly manifestPolicySources: ReadonlyArray<TypecheckManifestPolicySource>
   readonly stdout: Writable
   readonly stderr: Writable
+}
+
+const runStage = async ({ name, run }: CheckStage, stderr: Writable): Promise<number> => {
+  try {
+    return await run()
+  } catch (error) {
+    stderr.write(`${name}: ${error instanceof Error ? error.message : String(error)}\n`)
+
+    return 1
+  }
 }
 
 export const runCheckStages = async (
@@ -48,154 +43,124 @@ export const runCheckStages = async (
 
   for await (const stage of stages) {
     stdout.write(`${stage.name}\n`)
-
-    try {
-      if ((await stage.run()) !== 0) {
-        failed = true
-      }
-    } catch (error) {
-      stderr.write(`${stage.name}: ${error instanceof Error ? error.message : String(error)}\n`)
-      failed = true
-    }
+    failed = (await runStage(stage, stderr)) !== 0 || failed
   }
 
   return failed ? 1 : 0
 }
 
-export const runCheckPolicy = async (input: CheckPolicyInput): Promise<number> => {
-  const {
-    cwd,
-    projectCwd,
-    pnpIgnorePatterns = [],
-    verify,
-    skipTypecheck = false,
-    targets,
-    testTargets,
-    typecheckScopes,
-    workspacePackageNames,
-    manifestPolicySources,
-    stdout,
-    stderr,
-  } = input
-  const stages: Array<CheckStage> = [
-    {
-      name: 'Format',
-      run: async () => {
-        const result = await formatProjectSources({
-          cwd,
-          pnpIgnorePatterns,
-          targets,
-          write: !verify,
-          workspacePackageNames,
-        })
+const runScopes = async <Scope>(
+  scopes: ReadonlyArray<Scope>,
+  name: string,
+  stderr: Writable,
+  run: (scope: Scope) => Promise<number>
+): Promise<number> => {
+  let failed = false
 
-        const drift = result.files.filter(({ status }) => status === 'changed')
+  for await (const scope of scopes) {
+    failed = (await runStage({ name, run: async () => run(scope) }, stderr)) !== 0 || failed
+  }
 
-        if (verify) {
-          drift.forEach(({ file }) => stderr.write(`Format drift: ${file}\n`))
-        }
+  return failed ? 1 : 0
+}
 
-        return verify && drift.length > 0 ? 1 : 0
-      },
-    },
-    {
-      name: 'Lint',
-      run: async () => {
-        const result = await lintProjectSources({
-          rootCwd: projectCwd,
-          cwd,
-          pnpIgnorePatterns,
-          targets: targets ? targets.targets.map(({ path }) => toNativePath(path)) : [cwd],
-        })
+const runTestScenario = async (
+  scopes: ReadonlyArray<TestCheckScope>,
+  { projectCwd, workspaceCwds }: CheckPlan,
+  { stdout, stderr }: CheckPolicyOptions,
+  scenario: TestScenario
+): Promise<number> => {
+  const checkedFiles = new Set<string>()
 
-        writeLintResult({ stdout, stderr }, result)
+  return runScopes(scopes, `Test:${scenario}`, stderr, async ({ cwd, input }) => {
+    const testSelection = { rootCwd: projectCwd, workspaceCwds, cwd, input, scenario }
+    const selected = await discoverProjectTests(testSelection)
+    const selectedFiles = selected.filter((file) => !checkedFiles.has(file))
 
-        return result.terminal.exitCode
-      },
-    },
-    {
-      name: 'TypeCheck',
-      run: async () => {
-        if (skipTypecheck) {
-          return 0
-        }
+    if (selectedFiles.length === 0) return 0
 
-        const scopes: ReadonlyArray<TypecheckScope> = typecheckScopes ?? [
-          { kind: 'project', cwd, manifestPolicySources },
-        ]
-        let failed = false
+    const result = await testProject({ ...testSelection, selectedFiles, reporter: 'spec', stdout })
 
-        for await (const scope of scopes) {
-          if (scope.kind === 'astro') {
-            stdout.write(`Astro check (application scope): ${scope.workspace.relativeCwd}\n`)
-            failed = (await checkAstro(scope.workspace, stdout, stderr)) !== 0 || failed
-            continue
-          }
+    if (result.status === 'provider-failed') {
+      stderr.write(`${result.failure.name}: ${result.failure.message}\n`)
+    } else {
+      for (const file of selectedFiles) checkedFiles.add(file)
+    }
 
-          const result = await typecheckProjectSources({
-            cwd: scope.cwd,
-            projectCwd,
-            exclude: scope.exclude,
-            manifestPolicySources: scope.manifestPolicySources,
-            ...(scope.kind === 'files'
-              ? { kind: 'files' as const, files: scope.files }
-              : { kind: 'project' as const }),
-          })
+    return result.terminal.exitCode
+  })
+}
 
-          if (result.kind === 'error') {
-            writeManagedError({ stderr }, result)
-            failed = true
-          } else {
-            writeCompleted({ stdout }, result)
-            failed ||= result.exitCode !== 0
-          }
-        }
+export const runCheckPolicy = async (
+  plan: CheckPlan,
+  options: CheckPolicyOptions
+): Promise<number> => {
+  const { projectCwd, workspacePackageNames, scopes, typecheckScopes, testScopes } = plan
+  const { verify, stdout, stderr } = options
 
-        return failed ? 1 : 0
-      },
-    },
-    ...(targets && !testTargets
-      ? []
-      : (['unit', 'integration'] as const).map((scenario): CheckStage => ({
-          name: `Test:${scenario}`,
-          run: async () => {
-            const testInput =
-              testTargets ??
-              createCommandInput({
-                cwd: toPortablePath(cwd),
-                source: 'generated',
-                targets: [],
-              })
-            const selectedTests = await discoverProjectTests({
-              rootCwd: projectCwd,
-              workspaceCwds: input.workspaceCwds,
+  return runCheckStages(
+    [
+      {
+        name: 'Format',
+        run: async () =>
+          runScopes(scopes, 'Format', stderr, async ({
+            cwd,
+            pnpIgnorePatterns,
+            targets,
+            exclude,
+          }) => {
+            const result = await formatProjectSources({
               cwd,
-              input: testInput,
-              scenario,
+              pnpIgnorePatterns,
+              exclude,
+              targets,
+              write: !verify,
+              workspacePackageNames,
             })
 
-            if (selectedTests.length === 0) {
-              return 0
+            const drift = result.files.filter(({ status }) => status === 'changed')
+
+            if (verify) {
+              drift.forEach(({ file }) => stderr.write(`Format drift: ${file}\n`))
             }
 
-            const result = await testProject({
+            return verify && drift.length > 0 ? 1 : 0
+          }),
+      },
+      {
+        name: 'Lint',
+        run: async () =>
+          runScopes(scopes, 'Lint', stderr, async ({
+            cwd,
+            pnpIgnorePatterns,
+            targets,
+            exclude,
+          }) => {
+            const result = await lintProjectSources({
               rootCwd: projectCwd,
-              workspaceCwds: input.workspaceCwds,
               cwd,
-              input: testInput,
-              reporter: 'spec',
-              scenario,
-              stdout,
+              pnpIgnorePatterns,
+              exclude,
+              targets: targets ? targets.targets.map(({ path }) => toNativePath(path)) : [cwd],
             })
 
-            if (result.status === 'provider-failed') {
-              stderr.write(`${result.failure.name}: ${result.failure.message}\n`)
-            }
+            writeLintResult({ stdout, stderr }, result)
 
             return result.terminal.exitCode
-          },
-        }))),
-  ]
-
-  return runCheckStages(stages, stdout, stderr)
+          }),
+      },
+      {
+        name: 'TypeCheck',
+        run: async () => runTypecheck(typecheckScopes, projectCwd, stdout, stderr),
+      },
+      ...(testScopes.length === 0
+        ? []
+        : (['unit', 'integration'] as const).map((scenario): CheckStage => ({
+            name: `Test:${scenario}`,
+            run: async () => runTestScenario(testScopes, plan, options, scenario),
+          }))),
+    ],
+    stdout,
+    stderr
+  )
 }

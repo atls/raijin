@@ -9,6 +9,7 @@ export interface TestProjectInput {
   readonly rootCwd: string
   readonly cwd: string
   readonly input: CommandInput
+  readonly selectedFiles?: ReadonlyArray<string>
   readonly reporter?: TestReporter
   readonly signal?: AbortSignal
   readonly stdout?: Writable
