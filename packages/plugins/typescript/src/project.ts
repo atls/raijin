@@ -8,6 +8,9 @@ import { sep }                          from 'node:path'
 
 const PROJECT_CONFIG = 'tsconfig.json'
 
+export const resolveConfigPath = (config: string, typescript: typeof TypeScriptRuntime): string =>
+  typescript.sys.realpath?.(config) ?? typescript.sys.resolvePath(config)
+
 const includeAdditionalFiles = (
   commandLine: TypeScriptRuntime.ParsedCommandLine,
   files: ReadonlyArray<string>,
@@ -65,7 +68,7 @@ const checkResolvedReferences = (
         !reference ||
         checkedProjectPaths.has(reference.sourceFile.fileName) ||
         exclude?.(reference.sourceFile.fileName) ||
-        skipReference?.(reference.sourceFile.fileName)
+        skipReference?.(resolveConfigPath(reference.sourceFile.fileName, typescript))
       ) {
         return
       }

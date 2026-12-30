@@ -1,4 +1,5 @@
 import assert                from 'node:assert/strict'
+import { realpath }          from 'node:fs/promises'
 import { rm }                from 'node:fs/promises'
 import { join }              from 'node:path'
 import { test }              from 'node:test'
@@ -62,7 +63,7 @@ test('skips checking a planned reference and still checks other references recur
 
   t.after(async () => rm(cwd, { recursive: true, force: true }))
 
-  const plannedConfig = ts.sys.resolvePath(join(cwd, 'planned/tsconfig.json'))
+  const plannedConfig = await realpath(join(cwd, 'planned/tsconfig.json'))
   const diagnostics = checkProject(
     { kind: 'project', cwd, projectCwd: cwd, skipReference: (config) => config === plannedConfig },
     undefined,
