@@ -9,8 +9,14 @@ capabilities still run so their diagnostics remain visible.
 Formatting drift fails verification. `yarn check packages/app` runs all five
 capabilities for that directory. Format, Lint, and test discovery stay within
 the requested directory; TypeCheck uses its nearest `tsconfig.json` as a whole
-TypeScript project, including that configuration's roots and references. A
-single-file target stays focused on Format, Lint, and file TypeCheck.
+TypeScript project, including that configuration's roots and references. For an
+individual TypeScript file, TypeCheck uses the project options and checks the
+selected file.
+
+Overlapping targets share one verification plan. For example, selecting both
+packages and packages/lib checks the library's TypeScript project once in
+either order. Explicitly selected files outside the project's configured
+roots stay in scope. Each Astro application runs its own checker once.
 
 `yarn check --verify --since <ref>` uses Yarn's Git change detection to select
 changed workspaces and recursive dependents. A root, lockfile, or another
@@ -27,9 +33,8 @@ full-project `check` invocation.
 ## Astro applications
 
 Declare Astro, @astrojs/check and TypeScript in the application workspace.
-Raijin runs the workspace's installed Astro checker during TypeCheck. A root
-check includes each Astro application once. To check one application from
-the root, use `yarn workspace site check --verify`. An explicit Astro file
+Raijin runs the workspace's installed Astro checker during TypeCheck. To check one
+application from the root, use yarn workspace site check --verify. An explicit Astro file
 limits formatting and linting to the requested file and reports that type
 checking covers its application. Changed-workspace checks use the same
 dependency graph as other checks.
@@ -45,6 +50,3 @@ and options retain precedence. The shared ESLint configuration includes
 the Astro plugin for .astro files. Custom ESLint configurations remain in
 control and can include the shared config through the existing eslintconfig
 export.
-
-The installed check regression exercises Astro 6.4.8, @astrojs/check 0.9.12
-and TypeScript 5.9.3 with Node 24 and Yarn 4.18.0 on PnP and node-modules.
