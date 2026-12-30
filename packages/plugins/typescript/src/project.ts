@@ -8,6 +8,20 @@ import { sep }                          from 'node:path'
 
 const PROJECT_CONFIG = 'tsconfig.json'
 
+const includeAdditionalFiles = (
+  commandLine: TypeScriptRuntime.ParsedCommandLine,
+  files: ReadonlyArray<string>,
+  typescript: typeof TypeScriptRuntime
+): TypeScriptRuntime.ParsedCommandLine => {
+  const fileNames = new Set(commandLine.fileNames)
+
+  for (const file of files) {
+    fileNames.add(typescript.sys.resolvePath(file))
+  }
+
+  return { ...commandLine, fileNames: [...fileNames] }
+}
+
 const createDiagnosticsProgram = (
   commandLine: TypeScriptRuntime.ParsedCommandLine,
   typecheckSkipLibCheck: boolean | undefined,
@@ -37,7 +51,8 @@ const checkResolvedReferences = (
   rootProgram: TypeScriptRuntime.Program,
   typecheckSkipLibCheck: boolean | undefined,
   typescript: typeof TypeScriptRuntime,
-  exclude?: (file: string) => boolean
+  exclude?: (file: string) => boolean,
+  skipReference?: (configPath: string) => boolean
 ): ReadonlyArray<TypeScriptRuntime.Diagnostic> => {
   const diagnostics: Array<TypeScriptRuntime.Diagnostic> = []
   const checkedProjectPaths = new Set<string>()
@@ -49,7 +64,8 @@ const checkResolvedReferences = (
       if (
         !reference ||
         checkedProjectPaths.has(reference.sourceFile.fileName) ||
-        exclude?.(reference.sourceFile.fileName)
+        exclude?.(reference.sourceFile.fileName) ||
+        skipReference?.(reference.sourceFile.fileName)
       ) {
         return
       }
@@ -124,8 +140,13 @@ export const checkProject = (
     return parseDiagnostics
   }
 
+  const commandLine =
+    input.kind === 'project' && input.additionalFiles
+      ? includeAdditionalFiles(rootCommandLine, input.additionalFiles, typescript)
+      : rootCommandLine
+
   const rootProgram = createDiagnosticsProgram(
-    rootCommandLine,
+    commandLine,
     typecheckSkipLibCheck,
     typescript,
     input.kind === 'files' ? input.files : undefined,
@@ -137,6 +158,12 @@ export const checkProject = (
     ? diagnostics
     : [
         ...diagnostics,
-        ...checkResolvedReferences(rootProgram, typecheckSkipLibCheck, typescript, input.exclude),
+        ...checkResolvedReferences(
+          rootProgram,
+          typecheckSkipLibCheck,
+          typescript,
+          input.exclude,
+          input.skipReference
+        ),
       ]
 }
