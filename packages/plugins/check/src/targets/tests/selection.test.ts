@@ -5,15 +5,14 @@ import { ppath }              from '@yarnpkg/fslib'
 
 import { createCommandInput } from '@atls/raijin/commands'
 
-import { createProject }      from '../../tests/fixtures/project.js'
+import { createProject }      from '../../tests/containers/project.js'
 import { workspaces }         from '../../tests/fixtures/project.js'
 import { selectTargetGroups } from '../selection.js'
 
 test('groups each directory and file with its containing Yarn workspace', async (t) => {
   const { project } = await createProject(t, workspaces)
-  const projectCwd = project.cwd
   const input = createCommandInput({
-    cwd: projectCwd,
+    cwd: project.cwd,
     source: 'explicit',
     targets: ['packages', 'packages/app', 'packages/lib/source.ts'],
   })
@@ -32,11 +31,15 @@ test('groups each directory and file with its containing Yarn workspace', async 
       { cwd: 'packages/lib', directories: [], files: ['packages/lib/source.ts'] },
     ]
   )
+})
+
+test('rejects a target outside the active Yarn project', async (t) => {
+  const { project } = await createProject(t, workspaces)
 
   await assert.rejects(
     selectTargetGroups(
       project,
-      createCommandInput({ cwd: projectCwd, source: 'explicit', targets: ['../project-copy'] })
+      createCommandInput({ cwd: project.cwd, source: 'explicit', targets: ['../project-copy'] })
     ),
     /Check target is outside the active Yarn project/
   )

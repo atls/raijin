@@ -1,32 +1,26 @@
-import assert            from 'node:assert/strict'
-import { test }          from 'node:test'
+import assert                             from 'node:assert/strict'
+import { test }                           from 'node:test'
 
-import { Configuration } from '@yarnpkg/core'
-import { structUtils }   from '@yarnpkg/core'
+import { registerAstroPackageExtensions } from '../astro.js'
+import { collectExtensions }              from './containers/extensions.js'
 
-import { toPortableCwd } from '@atls/raijin/commands'
+test('keeps the checker and TypeScript optional for Astro applications', async () => {
+  const extensions = await collectExtensions(registerAstroPackageExtensions)
+  const astro = extensions.get('astro@*')
 
-import { plugin }        from '../../plugin.js'
+  assert.deepEqual(astro?.peerDependencies, { '@astrojs/check': '*', typescript: '*' })
+  for (const peer of ['@astrojs/check', 'typescript']) {
+    assert.equal(astro.peerDependenciesMeta?.[peer]?.optional, true)
+  }
+})
 
-test('registers the Astro checker peers for Yarn Plug and Play', async () => {
-  const { registerPackageExtensions } = plugin.hooks ?? {}
-  assert.ok(registerPackageExtensions)
+test('provides TypeScript only to the affected Astro language server version', async () => {
+  const extensions = await collectExtensions(registerAstroPackageExtensions)
+  const server = '@astrojs/language-server@2.17.5'
 
-  const extensions: Record<string, unknown> = {}
-  const configuration = Configuration.create(toPortableCwd(process.cwd()))
-
-  await registerPackageExtensions(configuration, (descriptor, extension) => {
-    extensions[structUtils.stringifyDescriptor(descriptor)] = extension
-  })
-
-  assert.deepEqual(extensions, {
-    'astro@*': {
-      peerDependencies: { '@astrojs/check': '*', typescript: '*' },
-      peerDependenciesMeta: {
-        '@astrojs/check': { optional: true },
-        typescript: { optional: true },
-      },
-    },
-    '@astrojs/language-server@2.17.5': { peerDependencies: { typescript: '*' } },
-  })
+  assert.deepEqual(
+    [...extensions.keys()].filter((name) => name.startsWith('@astrojs/language-server@')),
+    [server]
+  )
+  assert.deepEqual(extensions.get(server)?.peerDependencies, { typescript: '*' })
 })

@@ -12,6 +12,8 @@ export const librarySource = 'packages/lib/source.ts'
 export const astroConfigFile = 'packages/site/astro.config.mjs'
 export const gitignore = 'node_modules/\n.yarn/\n.pnp.*\ndist/\n'
 export const libraryUnitTest = 'library marker runs once'
+export const validLibrarySource = 'export const value: number = 1\n'
+export const invalidLibrarySource = 'export const value: number = "broken"\n'
 
 const astroManifest = {
   type: 'module',
@@ -42,14 +44,14 @@ export const sharedRootConfig = {
     compilerOptions: { module: 'NodeNext', strict: true, skipLibCheck: true },
     include: ['packages/**/*.ts'],
   }),
-  [librarySource]: 'export const value: number = 1\n',
+  [librarySource]: validLibrarySource,
 }
 
 export const independentProjects = {
   ...siteAndLibrary,
   'packages/lib/tsconfig.json': JSON.stringify(workspaceConfig),
   'packages/lib/marker.test.js': `import test from 'node:test'\ntest('${libraryUnitTest}', (context) => context.assert.ok(true))\n`,
-  [librarySource]: 'export const value: number = "broken"\n',
+  [librarySource]: invalidLibrarySource,
   'apps/docs/package.json': JSON.stringify({ ...astroManifest, name: 'docs' }),
   'apps/docs/tsconfig.json': astroConfig,
   [docsPage]: '<p>{missingTitle}</p>\n',

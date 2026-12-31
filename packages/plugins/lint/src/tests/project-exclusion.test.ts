@@ -1,65 +1,53 @@
-import assert                 from 'node:assert/strict'
-import { mkdir }              from 'node:fs/promises'
-import { mkdtemp }            from 'node:fs/promises'
-import { readFile }           from 'node:fs/promises'
-import { rm }                 from 'node:fs/promises'
-import { writeFile }          from 'node:fs/promises'
-import { tmpdir }             from 'node:os'
-import { join }               from 'node:path'
-import { sep }                from 'node:path'
-import { test }               from 'node:test'
+import assert                     from 'node:assert/strict'
+import { readFile }               from 'node:fs/promises'
+import { sep }                    from 'node:path'
+import { test }                   from 'node:test'
 
-import { lintProjectSources } from '../project.js'
+import { lintProjectSources }     from '../project.js'
+import { createExclusionProject } from './containers/exclusion.js'
 
-test('lints sibling files and leaves excluded descendants untouched', async (t) => {
-  const cwd = await mkdtemp(join(tmpdir(), 'raijin-lint-exclusion-'))
-  const excludedDirectory = join(cwd, 'packages/group/lib')
-  const siblingDirectory = join(cwd, 'packages/lib-shared')
-  const excludedFile = join(excludedDirectory, 'index.ts')
-  const siblingFile = join(siblingDirectory, 'index.ts')
-  const unformatted = 'console.log("example")\n'
+const SOURCE = 'console.log("example")\n'
 
-  t.after(async () => rm(cwd, { recursive: true, force: true }))
-
-  await mkdir(excludedDirectory, { recursive: true })
-  await mkdir(siblingDirectory, { recursive: true })
-  await writeFile(join(cwd, 'package.json'), '{"type":"module"}\n')
-  await writeFile(
-    join(cwd, 'eslint.config.mjs'),
-    "export default [{ files: ['**/*.ts'], rules: { semi: ['error', 'always'], 'no-console': 'error' } }]\n"
-  )
-  await writeFile(excludedFile, unformatted)
-  await writeFile(siblingFile, unformatted)
-
-  const input = {
+const lintWithExclusion = async (
+  { cwd, excludedDirectory }: Awaited<ReturnType<typeof createExclusionProject>>,
+  target: string
+) =>
+  lintProjectSources({
     rootCwd: cwd,
     cwd,
+    targets: [target],
     exclude: (path: string) =>
       path === excludedDirectory || path.startsWith(`${excludedDirectory}${sep}`),
     fix: true,
-  }
-  const result = await lintProjectSources({ ...input, targets: ['packages'] })
+  })
 
+test('lints sibling files and leaves excluded descendants untouched', async (t) => {
+  const project = await createExclusionProject(t, SOURCE)
+  const result = await lintWithExclusion(project, 'packages')
   assert.equal(result.status, 'completed', JSON.stringify(result))
   assert.deepEqual(
     result.results.map(({ filePath }) => filePath),
-    [siblingFile]
+    [project.siblingFile]
   )
   assert.deepEqual(
     result.results[0]?.diagnostics.map(({ ruleId }) => ruleId),
     ['no-console']
   )
-  assert.equal(await readFile(excludedFile, 'utf8'), unformatted)
-  assert.equal(await readFile(siblingFile, 'utf8'), 'console.log("example");\n')
+  assert.equal(await readFile(project.excludedFile, 'utf8'), SOURCE)
+  assert.equal(await readFile(project.siblingFile, 'utf8'), 'console.log("example");\n')
+})
 
-  const empty = await lintProjectSources({ ...input, targets: ['packages/group'] })
+test('completes successfully when every lint source in the target is excluded', async (t) => {
+  const project = await createExclusionProject(t, SOURCE)
+  const result = await lintWithExclusion(project, 'packages/group')
+  assert.equal(result.status, 'completed', JSON.stringify(result))
+  assert.deepEqual(result.results, [])
+  assert.equal(result.terminal.exitCode, 0)
+})
 
-  assert.equal(empty.status, 'completed', JSON.stringify(empty))
-  assert.deepEqual(empty.results, [])
-  assert.equal(empty.terminal.exitCode, 0)
-
-  const missing = await lintProjectSources({ ...input, targets: ['missing.ts'] })
-
-  assert.equal(missing.status, 'provider-failed')
-  assert.match(missing.failure.message, /No files matching/u)
+test('reports a missing lint target when exclusions are active', async (t) => {
+  const project = await createExclusionProject(t, SOURCE)
+  const result = await lintWithExclusion(project, 'missing.ts')
+  assert.equal(result.status, 'provider-failed')
+  assert.match(result.failure.message, /No files matching/u)
 })

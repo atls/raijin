@@ -94,7 +94,23 @@ export const packInstalledConsumer = async (context: TestContext) => {
       })
     const run = async (...args: Array<string>) => runAt('.', ...args)
     const read = async (path: string): Promise<string> => readFile(join(cwd, path), 'utf8')
-    const git = async (...args: Array<string>) => execute('git', args, { cwd, env })
+    const commitBaseline = async () => {
+      const git = async (...args: Array<string>) => execute('git', args, { cwd, env })
+      await git('init', '--quiet')
+      await git('add', '.')
+      await git(
+        '-c',
+        'user.name=Fixture',
+        '-c',
+        'user.email=fixture@example.test',
+        '-c',
+        'commit.gpgsign=false',
+        'commit',
+        '--quiet',
+        '-m',
+        'baseline'
+      )
+    }
 
     const input = {
       'package.json': JSON.stringify({
@@ -112,6 +128,6 @@ export const packInstalledConsumer = async (context: TestContext) => {
     await copyFile(runtime, yarn)
     await run('install')
 
-    return { cwd, run, runAt, write, read, git }
+    return { cwd, run, runAt, write, read, commitBaseline }
   }
 }

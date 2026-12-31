@@ -7,34 +7,20 @@ import { test }                          from 'node:test'
 import { createCommandInput }            from '@atls/raijin/commands'
 
 import { selectTargetGroups }            from '../../targets/selection.js'
-import { createProject }                 from '../../tests/fixtures/project.js'
-import { workspaces }                    from '../../tests/fixtures/project.js'
+import { createProject }                 from '../../tests/containers/project.js'
 import { resolveProjectTypecheckScopes } from '../projects.js'
 import { resolveTargetTypecheckScopes }  from '../projects.js'
-
-const sharedRootConfig = {
-  ...workspaces,
-  'tsconfig.json': '{"include":["packages/**/*.ts"]}',
-}
-const independentAppConfig = {
-  ...sharedRootConfig,
-  'packages/app/tsconfig.json': '{"files":["source.ts"]}',
-}
-const mixedWorkspaces = {
-  ...workspaces,
-  'packages/app/package.json': '{"name":"app","dependencies":{"astro":"6.4.8"}}',
-  'packages/lib/tsconfig.json': '{"files":["source.ts"]}',
-}
+import { independentAppConfig }          from './fixtures/configs.js'
+import { mixedWorkspaces }               from './fixtures/configs.js'
+import { sharedRootConfig }              from './fixtures/configs.js'
 
 const targetScopes = async (project: Project, ...targets: Array<string>) => {
-  const [group] = await selectTargetGroups(
+  const groups = await selectTargetGroups(
     project,
     createCommandInput({ cwd: project.cwd, source: 'explicit', targets })
   )
 
-  assert.ok(group)
-
-  return resolveTargetTypecheckScopes(project, group)
+  return resolveTargetTypecheckScopes(project, ...groups)
 }
 
 test('full-project check deduplicates a shared root TypeScript config', async (t) => {
