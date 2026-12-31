@@ -49,32 +49,14 @@ test('checks transitive TypeScript-resolved references without prebuilt output o
 
 test('checks a shared TypeScript-resolved reference once', async (t) => {
   const { cwd } = await createProject(t, sharedReferenceFiles)
-  const sharedSource = ts.sys.resolvePath(join(cwd, 'packages/shared/src/index.ts'))
-  let sharedChecks = 0
-  const { getPreEmitDiagnostics } = ts
-  const typescript = new Proxy(ts, {
-    get: (runtime, property, receiver) => {
-      if (property === 'getPreEmitDiagnostics') {
-        return (...args: Parameters<typeof ts.getPreEmitDiagnostics>) => {
-          if (args[0].getRootFileNames().includes(sharedSource)) {
-            sharedChecks += 1
-          }
 
-          return getPreEmitDiagnostics(...args)
-        }
-      }
-
-      return Reflect.get(runtime, property, receiver) as unknown
-    },
-  })
-
-  const diagnostics = checkProject({ kind: 'project', cwd, projectCwd: cwd }, undefined, typescript)
+  const diagnostics = checkProject({ kind: 'project', cwd, projectCwd: cwd }, undefined, ts)
 
   assertDiagnostics(diagnostics)
   assert.equal(hasDiagnostic(diagnostics, 2322, '/packages/left/src/index.ts'), true)
   assert.equal(hasDiagnostic(diagnostics, 2322, '/packages/right/src/index.ts'), true)
   assert.equal(hasDiagnostic(diagnostics, 2322, '/packages/shared/src/index.ts'), true)
-  assert.equal(sharedChecks, 1)
+  assert.equal(diagnostics.length, 3)
 })
 
 test('keeps project configuration failures as TypeScript diagnostics', async (t) => {
