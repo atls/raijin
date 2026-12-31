@@ -15,7 +15,10 @@ concurrency:
 jobs:
   release:
     name: Release
-    if: ${{ github.ref == 'refs/heads/master' }}
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && github.event.sender.type == 'User'))
     uses: atls/shared/.github/workflows/publish-semantic.yaml@master
     permissions:
       contents: write
@@ -24,7 +27,6 @@ jobs:
 
     with:
       packageName: '@atls/raijin'
-      jetfire: true
       prepareCommand: yarn cli:build
       githubPackages: true
       assetPath: .yarn/releases/yarn.js
