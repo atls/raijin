@@ -29,6 +29,7 @@ const ignoredPaths = [
   '.yarn',
   '.vscode',
   '.next',
+  '.astro',
   '**/**/dist/*',
   '**/**/templates/*.yaml',
   '**/templates/*.yaml',
@@ -36,9 +37,15 @@ const ignoredPaths = [
   '.idea',
 ]
 
-const sourcePatterns = ['**/*.{js,mjs,cjs,ts,tsx,yml,yaml,json,graphql,md,mdx}']
+const sourcePatterns = ['**/*.{js,mjs,cjs,ts,tsx,yml,yaml,json,graphql,md,mdx,astro}']
 
-const discoveryIgnores = ['**/node_modules/**', '**/.{git,svn,hg}/**', '**/.yarn/**', '**/.idea/**']
+const discoveryIgnores = [
+  '**/node_modules/**',
+  '**/.{git,svn,hg}/**',
+  '**/.yarn/**',
+  '**/.idea/**',
+  '**/.astro/**',
+]
 
 type GitIgnore = ReturnType<typeof ignorer.default>
 

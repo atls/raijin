@@ -1,126 +1,86 @@
-import type { TypecheckManifestPolicySource } from '@atls/yarn-plugin-typescript'
-import type { Project }                       from '@yarnpkg/core'
-import type { Workspace }                     from '@yarnpkg/core'
+import type { TypecheckScope }          from '@atls/yarn-plugin-typescript'
+import type { Project }                 from '@yarnpkg/core'
+import type { Workspace }               from '@yarnpkg/core'
 
-import type { TargetGroup }                   from '../targets/selection.js'
+import type { TargetGroup }             from '../targets/selection.js'
+import type { TypecheckScopeResolver }  from './configuration.js'
 
-import { dirname }                            from 'node:path'
+import { createTypecheckScopeResolver } from './configuration.js'
+import { collectTargetTypecheckScopes } from './targets.js'
 
-import { toNativeCwd }                        from '@atls/raijin/commands'
-import { toNativePath }                       from '@atls/raijin/filesystem'
-import { toPortablePath }                     from '@atls/raijin/filesystem'
-import { resolveTypecheckProjectConfig }      from '@atls/yarn-plugin-typescript'
+const mergeScopes = (
+  scopes: ReadonlyArray<TypecheckScope>,
+  resolver: TypecheckScopeResolver
+): ReadonlyArray<TypecheckScope> => {
+  const selected = new Map<string, TypecheckScope>()
 
-type TypecheckScopeFields = {
-  readonly cwd: string
-  readonly manifestPolicySources: ReadonlyArray<TypecheckManifestPolicySource>
-}
-
-export type TypecheckScope =
-
-    | (TypecheckScopeFields & { readonly kind: 'files'; readonly files: ReadonlyArray<string> })
-    | (TypecheckScopeFields & { readonly kind: 'project' })
-
-export const getTypecheckManifestSources = (
-  project: Project,
-  workspace: Workspace
-): ReadonlyArray<TypecheckManifestPolicySource> =>
-  [project.topLevelWorkspace, workspace].map(({ cwd, manifest }) => ({
-    cwd: toNativeCwd(cwd),
-    ...(Object.hasOwn(manifest.raw, 'typecheckSkipLibCheck')
-      ? { typecheckSkipLibCheck: manifest.raw.typecheckSkipLibCheck }
-      : {}),
-  }))
-
-export const resolveProjectTypecheckScopes = async (
-  project: Project
-): Promise<ReadonlyArray<TypecheckScope>> => {
-  const projectCwd = toNativeCwd(project.cwd)
-  const seen = new Set<string>()
-  const scopes: Array<TypecheckScope> = []
-
-  for await (const workspace of project.workspaces) {
-    const config = await resolveTypecheckProjectConfig(toNativeCwd(workspace.cwd), projectCwd)
-
-    if (!config || seen.has(config)) {
+  for (const scope of scopes) {
+    if (scope.kind === 'astro') {
+      selected.set(`astro:${scope.cwd}`, scope)
       continue
     }
 
-    seen.add(config)
+    const key = scope.config ? `config:${scope.config}` : `directory:${scope.cwd}`
+    const previous = selected.get(key)
 
-    const owner =
-      project.tryWorkspaceByFilePath(toPortablePath(config)) ?? project.topLevelWorkspace
+    if (!previous || previous.kind === 'astro') {
+      selected.set(key, scope)
+      continue
+    }
 
-    scopes.push({
-      kind: 'project',
-      cwd: toNativeCwd(owner.cwd),
-      manifestPolicySources: getTypecheckManifestSources(project, owner),
-    })
+    const files = [
+      ...new Set([
+        ...(previous.kind === 'files' ? previous.files : (previous.additionalFiles ?? [])),
+        ...(scope.kind === 'files' ? scope.files : (scope.additionalFiles ?? [])),
+      ]),
+    ]
+
+    const manifestPolicySources =
+      previous.manifestPolicySources.at(-1)?.cwd === scope.manifestPolicySources.at(-1)?.cwd
+        ? previous.manifestPolicySources
+        : resolver.manifestSourcesForPath(scope.config ?? scope.cwd)
+    const projectScope = previous.kind === 'project' ? previous : scope
+
+    selected.set(
+      key,
+      projectScope.kind === 'project'
+        ? {
+            ...projectScope,
+            manifestPolicySources,
+            ...(files.length > 0 ? { additionalFiles: files } : {}),
+          }
+        : { ...previous, kind: 'files', manifestPolicySources, files }
+    )
   }
 
-  return scopes.length > 0
-    ? scopes
-    : [
-        {
-          kind: 'project',
-          cwd: projectCwd,
-          manifestPolicySources: [{ cwd: projectCwd }],
-        },
-      ]
+  return [...selected.values()]
+}
+
+export const resolveProjectTypecheckScopes = async (
+  project: Project,
+  workspaces: ReadonlyArray<Workspace> = project.workspaces
+): Promise<ReadonlyArray<TypecheckScope>> => {
+  const resolver = createTypecheckScopeResolver(project)
+  const scopes = await Promise.all(workspaces.map(resolver.workspace))
+
+  if (!workspaces.includes(project.topLevelWorkspace)) return mergeScopes(scopes, resolver)
+
+  const configured = scopes.filter((scope) => scope.kind === 'astro' || scope.config)
+
+  return mergeScopes(
+    configured.length > 0 ? configured : [await resolver.workspace(project.topLevelWorkspace)],
+    resolver
+  )
 }
 
 export const resolveTargetTypecheckScopes = async (
   project: Project,
-  group: TargetGroup
+  ...groups: ReadonlyArray<TargetGroup>
 ): Promise<ReadonlyArray<TypecheckScope>> => {
-  const projectCwd = toNativeCwd(project.cwd)
-  const sources = getTypecheckManifestSources(project, group.workspace)
-  const seenProjects = new Set<string>()
-  const scopes: Array<TypecheckScope> = []
-
-  for await (const target of group.directories.targets) {
-    const cwd = toNativePath(target.path)
-    const config = await resolveTypecheckProjectConfig(cwd, projectCwd)
-    const identity = config ?? cwd
-
-    if (!seenProjects.has(identity)) {
-      seenProjects.add(identity)
-      scopes.push({ kind: 'project', cwd, manifestPolicySources: sources })
-    }
-  }
-
-  const fileGroups = new Map<
-    string,
-    {
-      cwd: string
-      files: Array<string>
-    }
-  >()
-
-  for await (const target of group.files.targets) {
-    const file = toNativePath(target.path)
-    const cwd = dirname(file)
-    const config = await resolveTypecheckProjectConfig(cwd, projectCwd)
-    const identity = config ?? cwd
-
-    if (seenProjects.has(identity)) {
-      continue
-    }
-
-    const files = fileGroups.get(identity) ?? { cwd, files: [] }
-
-    files.files.push(file)
-    fileGroups.set(identity, files)
-  }
-
-  scopes.push(
-    ...[...fileGroups.values()].map(({ cwd, files }) => ({
-      kind: 'files' as const,
-      cwd,
-      files,
-      manifestPolicySources: sources,
-    }))
+  const resolver = createTypecheckScopeResolver(project)
+  const scopes = await Promise.all(
+    groups.map(async (group) => collectTargetTypecheckScopes(project, group, resolver))
   )
 
-  return scopes
+  return mergeScopes(scopes.flat(), resolver)
 }

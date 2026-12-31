@@ -20,6 +20,7 @@ export const run = async ({
   workspaceCwds,
   cwd,
   input,
+  selectedFiles,
   reporter = 'spec',
   signal,
   stdout,
@@ -27,7 +28,9 @@ export const run = async ({
   watch = false,
 }: TestProjectInput): Promise<TestProjectResult> => {
   try {
-    const files = await discoverProjectTests({ cwd, input, rootCwd, scenario, workspaceCwds })
+    const files =
+      selectedFiles ??
+      (await discoverProjectTests({ cwd, input, rootCwd, scenario, workspaceCwds }))
     const execArgv = await resolveRuntimeExecArgv(cwd)
 
     if (reporter !== 'silent') {
@@ -42,7 +45,7 @@ export const run = async ({
       concurrency: config.concurrency,
       cwd,
       execArgv,
-      files,
+      files: [...files],
       setup: (tests) => {
         tests.on('test:fail', (failure) => {
           failures.push(normalizeFailureFile(failure, rootCwd))

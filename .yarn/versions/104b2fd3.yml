@@ -1,0 +1,7 @@
+declined:
+  - "@atls/yarn-plugin-check"
+  - "@atls/yarn-plugin-format"
+  - "@atls/yarn-plugin-lint"
+  - "@atls/yarn-plugin-test"
+  - "@atls/yarn-plugin-typescript"
+  - "@atls/raijin"

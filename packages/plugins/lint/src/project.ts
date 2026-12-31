@@ -1,5 +1,6 @@
 import type { resolveEslintProject as ResolveEslintProject }                             from '@atls/raijin/config/eslint'
 import type { resolveEslintProjectIgnorePatterns as ResolveEslintProjectIgnorePatterns } from '@atls/raijin/config/eslint'
+import type { LinterConfig }                                                             from '@atls/raijin/eslint'
 import type { LintMessage }                                                              from '@atls/raijin/eslint'
 import type { LintResult }                                                               from '@atls/raijin/eslint'
 import type { ESLint as EslintRuntime }                                                  from '@atls/raijin/eslint'
@@ -10,6 +11,7 @@ import type { LintDiagnostic }                                                  
 import type { LintFileResult }                                                           from './interfaces/result.js'
 import type { LintProjectResult }                                                        from './interfaces/result.js'
 
+import { stat }                                                                          from 'node:fs/promises'
 import { join }                                                                          from 'node:path'
 import { resolve }                                                                       from 'node:path'
 
@@ -20,6 +22,7 @@ const BASELINE_IGNORE_PATTERNS = [
   '.pnp.loader.mjs',
   '.yarn/**',
   '**/.next/**',
+  '**/.astro/**',
   '**/build/**',
   '**/bundles/**',
   '**/coverage/**',
@@ -101,10 +104,19 @@ const toFileResult = (result: LintResult): LintFileResult => ({
   counts: toCounts(result),
 })
 
+const hasMissingTargets = async (targets: ReadonlyArray<string>): Promise<boolean> => {
+  const existing = await Promise.all(
+    targets.map(async (target) => stat(target).catch(() => undefined))
+  )
+
+  return existing.includes(undefined)
+}
+
 export const lintProjectSources = async ({
   rootCwd,
   cwd,
   targets,
+  exclude,
   pnpIgnorePatterns = [],
   fix = false,
   cache = false,
@@ -113,6 +125,7 @@ export const lintProjectSources = async ({
     const { ESLint, resolveEslintProject, resolveEslintProjectIgnorePatterns } =
       await importEslintModules()
     const ignorePatterns = await resolveEslintProjectIgnorePatterns(cwd)
+    const lintTargets = targets?.map((target) => resolve(cwd, target)) ?? []
     const eslint = new ESLint({
       ...(await resolveEslintProject({
         rootCwd,
@@ -122,12 +135,16 @@ export const lintProjectSources = async ({
         cache,
         ...(cache ? { cacheLocation: join(rootCwd, '.config/eslint/.eslintcache') } : {}),
       })),
+      ...(exclude
+        ? {
+            overrideConfig: { ignores: [exclude] } as unknown as LinterConfig,
+            errorOnUnmatchedPattern: await hasMissingTargets(lintTargets),
+          }
+        : {}),
       globInputPaths: false,
       ignorePatterns: [...BASELINE_IGNORE_PATTERNS, ...ignorePatterns, ...pnpIgnorePatterns],
       warnIgnored: false,
     })
-    const lintTargets =
-      targets && targets.length > 0 ? targets.map((target) => resolve(cwd, target)) : []
     const lintResults = await eslint.lintFiles(lintTargets)
 
     if (fix) {
