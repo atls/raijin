@@ -1,3 +1,5 @@
+import type { CompilerProjectScope }          from '@atls/yarn-plugin-typescript'
+import type { TypecheckScope }                from '@atls/yarn-plugin-typescript'
 import type { TypecheckManifestPolicySource } from '@atls/yarn-plugin-typescript'
 import type { Project }                       from '@yarnpkg/core'
 import type { Workspace }                     from '@yarnpkg/core'
@@ -5,26 +7,7 @@ import type { Workspace }                     from '@yarnpkg/core'
 import { toNativeCwd }                        from '@atls/raijin/commands'
 import { toPortablePath }                     from '@atls/raijin/filesystem'
 import { resolveTypecheckProjectConfig }      from '@atls/yarn-plugin-typescript'
-
-import { isAstroWorkspace }                   from './astro.js'
-
-type CompilerScopeFields = {
-  readonly cwd: string
-  readonly config?: string
-  readonly exclude?: (path: string) => boolean
-  readonly manifestPolicySources: ReadonlyArray<TypecheckManifestPolicySource>
-}
-
-export type CompilerProjectScope = CompilerScopeFields & {
-  readonly kind: 'project'
-  readonly additionalFiles?: ReadonlyArray<string>
-}
-
-export type TypecheckScope =
-
-    | CompilerProjectScope
-    | { readonly kind: 'astro'; readonly workspace: Workspace; readonly cwd: string }
-    | (CompilerScopeFields & { readonly kind: 'files'; readonly files: ReadonlyArray<string> })
+import { isAstroWorkspace }                   from '@atls/yarn-plugin-typescript'
 
 export const createTypecheckScopeResolver = (project: Project) => {
   const projectCwd = toNativeCwd(project.cwd)

@@ -10,6 +10,8 @@ import { focusedWorkspace }      from './fixtures/focused.js'
 import { fontWorkspace }         from './fixtures/fonts.js'
 import { failedOutput }          from './specifications/failure.js'
 
+const stageHeaders = (stdout: string) => stdout.match(/^(?:Format|Lint|TypeCheck|Test:.*)$/gmu)
+
 test(
   'verifies an installed PnP consumer through native check and test commands',
   {
@@ -26,7 +28,7 @@ test(
     await t.test(
       'focused check uses the invoking workspace formatter, linter and TypeScript config',
       async () => {
-        await runAt(appDirectory, 'format', 'source.ts')
+        await failedOutput(runAt(appDirectory, 'check', 'source.ts'))
         const formattedSource = await read(appSource)
 
         assert.match(formattedSource, /console\.log\('hello'\)/u)
@@ -35,8 +37,7 @@ test(
         )
         const output = stdout + stderr
 
-        assert.match(output, /Format\nLint\n/u)
-        assert.match(output, /TypeCheck/u)
+        assert.deepEqual(stageHeaders(stdout), ['Format', 'Lint', 'TypeCheck'])
         assert.match(output, /unused|never read/u)
         assert.doesNotMatch(output, /Format drift|no-console/u)
         assert.equal(await read(appSource), formattedSource)
@@ -51,10 +52,14 @@ test(
         const { stdout, stderr } = await failedOutput(run('check', '--verify', appDirectory))
         const output = stdout + stderr
 
-        assert.match(output, /Format\nLint\nTypeCheck\n/u)
+        assert.deepEqual(stageHeaders(stdout), [
+          'Format',
+          'Lint',
+          'TypeCheck',
+          'Test:unit',
+          'Test:integration',
+        ])
         assert.match(output, /TS6133/u)
-        assert.match(output, /Test:unit\n/u)
-        assert.match(output, /Test:integration\n/u)
         assert.doesNotMatch(output, /TS6053|Format drift|no-console/u)
         assert.equal(await read(appSource), formattedSource)
       }

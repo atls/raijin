@@ -1,7 +1,7 @@
+import type { TypecheckScope }         from '@atls/yarn-plugin-typescript'
 import type { Project }                from '@yarnpkg/core'
 
 import type { TargetGroup }            from '../targets/selection.js'
-import type { TypecheckScope }         from './configuration.js'
 import type { TypecheckScopeResolver } from './configuration.js'
 
 import { dirname }                     from 'node:path'
@@ -11,8 +11,7 @@ import { ppath }                       from '@yarnpkg/fslib'
 import { UsageError }                  from 'clipanion'
 
 import { toNativePath }                from '@atls/raijin/filesystem'
-
-import { isAstroWorkspace }            from './astro.js'
+import { isAstroWorkspace }            from '@atls/yarn-plugin-typescript'
 
 export const collectTargetTypecheckScopes = async (
   project: Project,

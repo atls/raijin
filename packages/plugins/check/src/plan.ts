@@ -1,9 +1,8 @@
 import type { CommandInput }             from '@atls/raijin/commands'
 import type {}                           from '@yarnpkg/plugin-pnp'
+import type { TypecheckScope }           from '@atls/yarn-plugin-typescript'
 import type { Project }                  from '@yarnpkg/core'
 import type { Workspace }                from '@yarnpkg/core'
-
-import type { TypecheckScope }           from './typecheck/configuration.js'
 
 import { ppath }                         from '@yarnpkg/fslib'
 
@@ -11,9 +10,9 @@ import { createCommandInput }            from '@atls/raijin/commands'
 import { toNativeCwd }                   from '@atls/raijin/commands'
 import { toPortablePath }                from '@atls/raijin/filesystem'
 import { getWorkspacePackageNames }      from '@atls/raijin/project'
+import { isAstroWorkspace }              from '@atls/yarn-plugin-typescript'
 
 import { selectTargetGroups }            from './targets/selection.js'
-import { isAstroWorkspace }              from './typecheck/astro.js'
 import { resolveProjectTypecheckScopes } from './typecheck/projects.js'
 import { resolveTargetTypecheckScopes }  from './typecheck/projects.js'
 import { resolveCheckWorkspaces }        from './workspaces/selection.js'

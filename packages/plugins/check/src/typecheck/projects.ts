@@ -1,8 +1,8 @@
+import type { TypecheckScope }          from '@atls/yarn-plugin-typescript'
 import type { Project }                 from '@yarnpkg/core'
 import type { Workspace }               from '@yarnpkg/core'
 
 import type { TargetGroup }             from '../targets/selection.js'
-import type { TypecheckScope }          from './configuration.js'
 import type { TypecheckScopeResolver }  from './configuration.js'
 
 import { createTypecheckScopeResolver } from './configuration.js'
