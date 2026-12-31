@@ -1,0 +1,16 @@
+---
+import { title } from '@example/shared'
+import Counter from '../Counter.jsx'
+---
+
+<html lang='en'>
+  <head>
+    <title>{title}</title>
+  </head>
+  <body>
+    <img src='/mark.svg' alt='' width='24' height='24' />
+    <h1>{title}</h1>
+    <p id='request'>{Astro.url.searchParams.get('id') ?? 'static'}</p>
+    <Counter client:load />
+  </body>
+</html>

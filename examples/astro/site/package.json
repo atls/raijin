@@ -1,0 +1,21 @@
+{
+  "name": "@example/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node output/server/entry.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "sharp": "0.34.5"
+  },
+  "devDependencies": {
+    "@astrojs/node": "10.1.4",
+    "@astrojs/react": "5.0.7",
+    "@example/shared": "workspace:*",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "astro": "6.4.8"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "module": "NodeNext",
+    "target": "ES2022"
+  },
+  "include": ["site/**/*", "shared/**/*", "tests/**/*"]
+}

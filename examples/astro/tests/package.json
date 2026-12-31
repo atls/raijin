@@ -1,0 +1,8 @@
+{
+  "name": "astro-production-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
