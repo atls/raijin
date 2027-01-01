@@ -1,0 +1,3 @@
+declined:
+  - "@atls/yarn-plugin-check"
+  - "@atls/raijin"
