@@ -53,6 +53,26 @@ test('checks installed Astro applications alongside ordinary TypeScript packages
         }
       )
 
+      await linkerContext.test('detects unaligned Astro imports without rewriting them', async (
+        t
+      ) => {
+        t.after(async () => write(sitePage, canonicalPage))
+        const aligned = canonicalPage.split('\n').filter((line) => line.startsWith('import '))
+        assert.equal(aligned.length, 2)
+        assert.equal(aligned[0].indexOf(' from '), aligned[1].indexOf(' from '))
+
+        const drift = canonicalPage.replace(/ {2,}from /u, ' from ')
+        assert.notEqual(drift, canonicalPage)
+        await write(sitePage, drift)
+        await assert.rejects(run('check', '--verify', sitePage), {
+          code: 1,
+          stderr: /Format drift/u,
+        })
+        assert.equal(await read(sitePage), drift)
+        await run('format', sitePage)
+        assert.equal(await read(sitePage), canonicalPage)
+      })
+
       await linkerContext.test('reports ordinary TypeScript sibling diagnostics', async (t) => {
         t.after(async () => write(librarySource, canonicalLibrary))
         await write(librarySource, invalidLibrarySource)

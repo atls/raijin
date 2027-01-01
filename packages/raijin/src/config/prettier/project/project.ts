@@ -16,6 +16,7 @@ import { resolveConfigFile }                  from 'prettier'
 
 import { resolveRaijinRuntimePath }           from '../../../runtime/runtime-resolver.js'
 import { createPrettierDefaults }             from '../defaults.js'
+import { withAstroTypeScript }                from './astro.js'
 
 const mergePlugins = (defaults: Config['plugins'], project: Config['plugins']): Config['plugins'] =>
   Array.from(new Set([...(defaults ?? []), ...(project ?? [])]))
@@ -69,7 +70,10 @@ export const resolvePrettierProject = async ({
     return {
       ...defaults,
       ...project,
-      plugins: [...(plugins ?? []), await loadPlugin('prettier-plugin-astro', issuer)],
+      plugins: [
+        ...(plugins ?? []),
+        withAstroTypeScript(await loadPlugin('prettier-plugin-astro', issuer)),
+      ],
     }
   }
 

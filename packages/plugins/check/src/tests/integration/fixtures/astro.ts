@@ -35,7 +35,9 @@ const siteAndLibrary = {
   [astroConfigFile]: 'export default { vite: { define: { __FIXTURE__: true } } }\n',
   [siteComponent]:
     '---\ninterface Props {\n  label: string\n}\nconst { label } = Astro.props\n---\n\n<p>{label}</p>\n',
-  [sitePage]: "---\nimport Widget from '../widget.astro'\n---\n\n<Widget label='Hi' />\n",
+  'packages/site/src/labels.ts': "export const message = 'Hello'\n",
+  [sitePage]:
+    "---\nimport Widget from '../widget.astro'\nimport { message } from '../labels'\n---\n\n<p>{message}</p>\n<Widget label='Hi' />\n",
 }
 
 export const sharedRootConfig = {
